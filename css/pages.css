@@ -1,0 +1,91 @@
+/* ═══════════════════════════════════════════
+   SIMBIOSIS · Proyecto, artistas, proceso, participa
+═══════════════════════════════════════════ */
+/* ── PROYECTO · texto a la izquierda, partículas fijas a la derecha ── */
+#pg-proj{background:var(--w);}
+.pj-scroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);border-top:1px solid var(--lk);}
+.pj-stage{grid-column:2;grid-row:1;position:sticky;top:var(--nav);height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));border-left:1px solid var(--lk);}
+.pj-stage canvas,.pc-stage canvas{display:block;width:100%;height:100%;}
+.pj-text{grid-column:1;grid-row:1;}
+.pj-step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;padding:64px var(--pad);border-bottom:1px solid var(--lk);opacity:.28;transition:opacity .6s ease;}
+.pj-step:last-child{border-bottom:none;min-height:calc(100vh - var(--nav));}
+.pj-step.on{opacity:1;}
+.pj-n{font-family:var(--fm);font-size:9px;letter-spacing:.18em;color:var(--g3);margin-bottom:6px;}
+.pj-step .tl{margin-bottom:26px;}
+.pj-step .pj-q{color:var(--k);font-size:clamp(19px,2vw,26px);line-height:1.32;letter-spacing:-.018em;font-weight:500;max-width:30ch;}
+.pj-step h3{font-size:clamp(18px,1.7vw,22px);font-weight:500;letter-spacing:-.018em;margin-bottom:16px;}
+.pj-step p{font-size:14px;line-height:1.85;color:var(--g1);max-width:46ch;}
+.pj-step p+p{margin-top:12px;}
+.pj-list{list-style:none;margin-top:18px;max-width:46ch;border-top:1px solid var(--lk);}
+.pj-list li{display:grid;grid-template-columns:32px 1fr;padding:12px 0;border-bottom:1px solid var(--lk);font-size:13px;line-height:1.6;color:var(--g1);}
+.pj-list li span{font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:var(--g2);padding-top:4px;}
+/* Node visual aside */
+.proj-visual{
+  border-top:1px solid var(--lk);
+  padding:56px var(--pad);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--w);
+  overflow:hidden;
+}
+
+/* ── ARTISTAS · recopilatorio en cuadrícula: crece con cada artista ── */
+#pg-art{background:var(--w);}
+.art-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--lk);}
+.acard{display:flex;flex-direction:column;border-right:1px solid var(--lk);border-bottom:1px solid var(--lk);padding:28px var(--pad) 30px;transition:background .25s;}
+.acard:nth-child(3n){border-right:none;}
+.acard:hover{background:#fafafa;}
+.ac-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:34px;}
+.anum{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2);}
+.ac-th{display:block;flex-shrink:0;line-height:0;}
+.ac-th img{display:block;height:30px;width:auto;}
+.ac-th-empty{width:24px;height:30px;background:transparent;border:1px dashed rgba(5,5,5,.3);}
+.aname{font-size:clamp(26px,2.6vw,38px);font-weight:500;letter-spacing:-.03em;line-height:1.02;margin-bottom:10px;max-width:12ch;}
+.ac-disc{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--g2);margin-bottom:22px;}
+.abio{font-size:13px;line-height:1.75;color:var(--g1);margin-bottom:18px;}
+.ac-q{font-size:13px;line-height:1.55;color:var(--k);padding-top:12px;border-top:1px solid var(--lk);margin-bottom:22px;}
+.ac-q .tl{display:block;margin-bottom:6px;}
+.ac-links{margin-top:auto;display:flex;align-items:center;gap:20px;}
+.ac-lab{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--g2);text-decoration:none;}
+.ac-lab:hover{color:var(--k);}
+.acard-next .aname{color:transparent;-webkit-text-stroke:1px var(--g2);}
+.acard-next .abio{color:var(--g2);}
+
+/* ── PROCESO (ink) ── */
+#pg-proc{background:var(--k);min-height:100vh;min-height:100dvh;} /* negro hasta abajo aunque haya poco contenido */
+.pc-head{padding:56px var(--pad) 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;}
+.pc-head .td{color:var(--w);}
+.ts-inv{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.32);}
+.pc-scroll{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-top:1px solid var(--lw);}
+.pc-stage{position:sticky;top:var(--nav);height:calc(100vh - var(--nav));height:calc(100dvh - var(--nav));border-right:1px solid var(--lw);}
+.paso{min-height:72vh;display:flex;flex-direction:column;justify-content:center;padding:64px var(--pad);border-bottom:1px solid var(--lw);opacity:.22;transition:opacity .6s ease;}
+.paso:last-child{border-bottom:none;min-height:calc(100vh - var(--nav));}
+.paso.on{opacity:1;}
+.paso-n{font-family:var(--fm);font-size:9px;letter-spacing:.18em;color:rgba(255,255,255,.32);margin-bottom:22px;}
+.paso h3{font-size:clamp(20px,2vw,28px);font-weight:500;color:var(--w);letter-spacing:-.02em;line-height:1.1;margin-bottom:8px;}
+.paso-sub{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:22px;}
+.paso-d{font-size:14px;line-height:1.8;color:rgba(255,255,255,.58);max-width:42ch;}
+
+
+.pc-stage{position:sticky;}
+.pc-work{position:absolute;top:16px;right:16px;display:flex;border:1px solid rgba(255,255,255,.18);}
+.pc-work button{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5);background:transparent;border:0;padding:8px 12px;cursor:pointer;}
+.pc-work button+button{border-left:1px solid rgba(255,255,255,.18);}
+.pc-work button.on{background:var(--w);color:var(--k);}
+.pc-work button:focus-visible{outline:1px solid var(--w);outline-offset:2px;}
+.paso-w{font-size:13px;line-height:1.8;color:rgba(255,255,255,.42);max-width:42ch;margin-top:14px;padding-top:14px;border-top:1px solid var(--lw);}
+#pg-proc[data-w="olas"] span[data-w="campo"],#pg-proc[data-w="campo"] span[data-w="olas"]{display:none;}
+.pc-link{display:inline-block;margin-top:10px;font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--w);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:3px;}
+.pc-link:hover{border-color:var(--w);}
+.paso-w span .pc-link{display:table;}
+.pj-after{margin-top:16px;}
+
+/* ── JOIN ── */
+#pg-join{background:var(--w);}
+.join-g{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--lk);}
+.jl{padding:56px var(--pad);border-right:1px solid var(--lk);}
+.jl .tb+.tb{margin-top:14px;}
+.jr{padding:56px var(--pad);}
+.jf{border-bottom:1px solid var(--lk);}
+.jf label{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--g2);display:block;padding:12px 0 5px;}
+.jf input,.jf textarea{width:100%;background:transparent;border:none;outline:none;font-family:var(--f);font-size:13px;color:var(--k);padding:0 0 10px;resize:none;}
+.jf input::placeholder,.jf textarea::placeholder{color:var(--g3);}

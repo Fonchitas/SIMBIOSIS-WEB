@@ -1,0 +1,7 @@
+/* ═══════════════════════════════════════════
+   SIMBIOSIS · Tipografías (ABC Diatype · Diatype Mono)
+═══════════════════════════════════════════ */
+@font-face{font-family:'Dm';src:url('../assets/fonts/diatype-mono-regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'Dm';src:url('../assets/fonts/diatype-mono-medium.otf') format('opentype');font-weight:500;font-style:normal;font-display:swap;}
+@font-face{font-family:'Dt';src:url('../assets/fonts/diatype-regular.otf') format('opentype');font-weight:400;font-display:swap;}
+@font-face{font-family:'Dt';src:url('../assets/fonts/diatype-medium.otf') format('opentype');font-weight:500;font-display:swap;}

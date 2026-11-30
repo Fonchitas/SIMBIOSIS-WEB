@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════
+   SIMBIOSIS · SIMBIOSIS Lab: accesos, tarjetas, invitación
+═══════════════════════════════════════════ */
+/* ── LAB INVITE ── */
+.lab-invite{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border-top:1px solid var(--lk);
+  background:var(--k);
+  min-height:320px;
+}
+.li-left{
+  position:relative;
+  overflow:hidden;
+  background:var(--k);
+  border-right:1px solid var(--lw);
+}
+#li-video{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  display:block;object-fit:cover;
+}
+.li-left{text-decoration:none;}
+.li-right{
+  padding:56px var(--pad);
+  display:flex;flex-direction:column;
+  justify-content:center;
+}
+.li-right .td{color:var(--w);}
+.li-right .tb{color:rgba(255,255,255,.52);}
+.li-right .tl{color:rgba(255,255,255,.32);}
+.li-right .btn{color:var(--w);border-color:rgba(255,255,255,.4);}
+@media(max-width:900px){
+  .lab-invite{grid-template-columns:1fr;}
+  .li-left{aspect-ratio:16/9;height:auto;position:relative;}
+  .li-right{padding:36px var(--pad);}
+}
+
+/* ══════════════════
+   ACCESO AL LAB EN LA NAVEGACIÓN
+   Siempre visible, también en móvil
+══════════════════ */
+.nav-lab{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;color:var(--k);
+  padding:7px 12px;border:1px solid var(--k);
+  transition:background .2s,color .2s;
+}
+.nav-lab:hover,.nav-lab.act{background:var(--k);color:var(--w);}
+#nav.ink .nav-lab{color:var(--w);border-color:rgba(255,255,255,.5);}
+#nav.ink .nav-lab:hover,#nav.ink .nav-lab.act{background:var(--w);color:var(--k);}
+/* Isotipo pequeño (tres nodos) junto a la palabra Lab: sin animación */
+.lab-iso{width:11px;height:11px;flex-shrink:0;fill:currentColor;display:block;}
+.lab-arr{font-size:11px;line-height:1;transition:transform .2s;}
+a:hover .lab-arr{transform:translate(2px,-2px);}
+.mob-lab-tag{
+  font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  margin-left:10px;padding:3px 8px;background:var(--k);color:var(--w);vertical-align:middle;
+}
+.hero-lab{gap:8px;}
+
+/* Botón relleno sobre fondo negro */
+.bfill-inv{background:var(--w);color:var(--k);text-decoration:none;}
+
+/* ══════════════════
+   TARJETAS DEL LAB (inicio y página Lab)
+══════════════════ */
+.lab-home{background:var(--k);border-top:1px solid var(--lw);margin-top:48px;}
+.lab-home-intro{
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;
+  padding:48px var(--pad) 40px;
+}
+.labcards{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--lw);
+}
+.labcard{
+  display:flex;flex-direction:column;text-decoration:none;color:var(--w);
+  border-right:1px solid var(--lw);position:relative;overflow:hidden;
+  transition:background .25s;
+}
+.labcard:last-child{border-right:none;}
+.labcard::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:var(--lc,#fff);transform:scaleX(0);transform-origin:left;
+  transition:transform .5s cubic-bezier(.77,0,.175,1);
+}
+.labcard:hover{background:rgba(255,255,255,.04);}
+.labcard:hover::after,.labcard:focus-visible::after{transform:scaleX(1);}
+.labcard:focus-visible{outline:1px solid var(--lc,#fff);outline-offset:-1px;}
+.labcard-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0b0b0b;}
+.labcard-media video{width:100%;height:100%;object-fit:cover;display:block;opacity:.8;transition:opacity .4s,transform .8s cubic-bezier(.25,.1,.25,1);}
+.labcard:hover .labcard-media video{opacity:1;transform:scale(1.03);}
+.labcard-upload{width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.35;transition:opacity .3s;}
+.labcard:hover .labcard-upload{opacity:.7;}
+.labcard-badge{
+  position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--fm);font-size:8px;letter-spacing:.16em;text-transform:uppercase;
+  padding:5px 9px;background:rgba(5,5,5,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.labcard-body{padding:22px var(--pad) 28px;display:flex;flex-direction:column;flex:1;}
+.labcard-tit{font-size:clamp(18px,2vw,26px);font-weight:500;letter-spacing:-.02em;margin-bottom:4px;}
+.labcard-sub{font-family:var(--fm);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:14px;}
+.labcard-desc{font-size:12px;line-height:1.7;color:rgba(255,255,255,.55);margin-bottom:22px;flex:1;}
+.labcard-cta{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:9px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+  padding:12px 16px;border:1px solid rgba(255,255,255,.3);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.labcard:hover .labcard-cta{background:var(--w);color:var(--k);border-color:var(--w);}
+.labcard-cta svg{transition:transform .2s;}
+.labcard:hover .labcard-cta svg{transform:translateX(4px);}
+
+/* Página Lab */
+#pg-lab{background:var(--k);min-height:100vh;}
+.lab-page{padding-top:var(--nav);}
+.lab-page-head{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end;
+  padding:40px var(--pad) 40px;
+}
+.lab-page-tit{font-size:clamp(32px,5vw,72px);font-weight:500;letter-spacing:-.035em;line-height:1;color:var(--w);margin-bottom:18px;}
+.lab-page-txt{max-width:460px;}
+.lab-howto{list-style:none;border-top:1px solid var(--lw);}
+.lab-howto li{
+  display:flex;gap:16px;padding:11px 0;border-bottom:1px solid var(--lw);
+  font-size:12px;color:rgba(255,255,255,.6);
+}
+.lab-howto span{font-family:var(--fm);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.3);padding-top:2px;}
+.labcards-lg .labcard-media{aspect-ratio:4/3;}
+.lab-page-note{
+  padding:18px var(--pad) 32px;border-top:1px solid var(--lw);
+  font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);
+}
+
+/* ══════════════════
+   LAB DESDE LAS OBRAS
+══════════════════ */
+.gcard-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.gcard-lab{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  text-decoration:none;color:var(--k);padding:7px 11px;border:1px solid var(--lk);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.gcard-lab:hover{background:var(--k);color:var(--w);border-color:var(--k);}
+
+
+/* Botón grande en la ficha de la obra, debajo del reproductor */
+.det-lab-btn{
+  display:flex;align-items:center;gap:12px;margin-top:12px;
+  padding:16px 18px;background:var(--k);color:var(--w);text-decoration:none;
+  font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  transition:opacity .2s;
+}
+.det-lab-btn:hover{opacity:.85;}
+.det-lab-btn #det-lab-txt{flex:1;}
+.det-lab-arrow{transition:transform .2s;}
+.det-lab-btn:hover .det-lab-arrow{transform:translateX(4px);}
+
+/* Enlaces al Lab en el footer */
+.ft-lab{margin-top:24px;}
+.ft-lab-h{font-family:var(--fm);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.18);}
+
+@media(max-width:900px){
+  .lab-home-intro,.lab-page-head{grid-template-columns:1fr;gap:24px;}
+  .labcards{grid-template-columns:1fr;}
+  .labcard{border-right:none;border-bottom:1px solid var(--lw);}
+  .labcard-media{aspect-ratio:16/9;}
+  .nav-lab{padding:6px 10px;}
+}
+
+
+.li-right .bfill{align-self:flex-start;}

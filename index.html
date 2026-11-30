@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMBIOSIS</title>
+<meta name="description" content="SIMBIOSIS · Sistema de identidad y mediación cultural para pintores emergentes. Diseño gráfico, música original, visuales 3D y un Lab interactivo.">
+
+<!-- Estilos: un archivo por zona de la web -->
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/work.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<!-- CURSORS -->
+<canvas id="cursor-canvas"></canvas>
+
+<!-- Video modal -->
+<!-- Visor del cuadro: el lienzo aislado sobre blanco, con zoom y desplazamiento -->
+<div id="pv" class="pv" role="dialog" aria-modal="true" aria-label="Cuadro ampliado" hidden>
+  <div class="pv-top"><span class="pv-tit" id="pv-tit"></span><button class="pv-close" type="button" onclick="closePV()">Cerrar <span aria-hidden="true">✕</span></button></div>
+  <div class="pv-stage" id="pv-stage"><img id="pv-img" src="" alt="" draggable="false"></div>
+  <div class="pv-bar">
+    <button type="button" onclick="pvZoom(1/1.4)" aria-label="Alejar">−</button>
+    <span id="pv-pct">100 %</span>
+    <button type="button" onclick="pvZoom(1.4)" aria-label="Acercar">+</button>
+    <button type="button" class="pv-fit" onclick="pvFit(true)">Ajustar</button>
+  </div>
+  <p class="pv-hint">Arrastra para moverte · rueda o pellizca para acercar</p>
+</div>
+<div id="viz-modal">
+  <div class="vm-inner">
+    <video id="vm-video" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback oncontextmenu="return false;" playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;display:block;background:#000;"></video>
+    <button class="vm-close" onclick="closeVizModal()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M1 1L11 11M11 1L1 11" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="intro">
+  <canvas id="ic"></canvas>
+  <div class="intro-text" id="intro-text"></div>
+</div>
+
+<!-- AUDIO (hidden) -->
+<audio id="audio-olas" preload="none">
+  <source src="assets/audio/olas.mp3" type="audio/mpeg">
+</audio>
+<audio id="audio-campo" preload="none">
+  <source src="assets/audio/campo.mp3" type="audio/mpeg">
+</audio>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nlogo" href="#" onclick="gp('home');return false;">
+    <div class="niso">
+      <svg id="nav-iso-svg" style="width:28px;height:auto;display:block;overflow:visible;"  id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52.29 51.83">
+  <g id="Capa_1-2" data-name="Capa 1">
+    <g>
+      <circle cx="10.32" cy="41.51" r="10.32" transform="translate(-32.45 41.29) rotate(-75.75)"/>
+      <circle cx="42.57" cy="32.48" r="9.72" transform="translate(.61 65.75) rotate(-75.75)"/>
+      <circle cx="17.51" cy="9.15" r="9.15" transform="translate(4.33 23.87) rotate(-75.75)"/>
+    </g>
+  </g>
+</svg>
+    </div>
+  </a>
+  <ul class="nlinks">
+    <li><a href="#" onclick="gp('proj');return false;" data-p="proj">Proyecto</a></li>
+    <li><a href="#" onclick="gp('works');return false;" data-p="works">Obras</a></li>
+    <li><a href="#" onclick="gp('art');return false;" data-p="art">Artistas</a></li>
+    <li><a href="#" onclick="gp('proc');return false;" data-p="proc">Proceso</a></li>
+    <li><a href="#" onclick="gp('join');return false;" data-p="join">Participa</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <a class="nav-lab" href="#lab" onclick="gp('lab');closeMob();return false;" data-p="lab"><svg class="lab-iso" viewBox="0 0 52.29 51.83" aria-hidden="true"><circle cx="10.32" cy="41.51" r="10.32"/><circle cx="42.57" cy="32.48" r="9.72"/><circle cx="17.51" cy="9.15" r="9.15"/></svg>Lab</a>
+    <span id="nnm">001</span>
+    <button id="mob-btn" aria-label="Menú" style="background:none;border:none;padding:6px;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:default;">
+      <span class="mob-bar"></span>
+      <span class="mob-bar"></span>
+    </button>
+  </div>
+</nav>
+<!-- Mobile menu -->
+<div id="mob-menu">
+  <ul>
+    <li><a href="#" onclick="gp('proj');closeMob();return false;">Proyecto</a></li>
+    <li><a href="#" onclick="gp('works');closeMob();return false;">Obras</a></li>
+    <li><a href="#" onclick="gp('art');closeMob();return false;">Artistas</a></li>
+    <li><a href="#" onclick="gp('proc');closeMob();return false;">Proceso</a></li>
+    <li><a href="#" onclick="gp('lab');closeMob();return false;">SIMBIOSIS Lab <span class="mob-lab-tag">Entrar</span></a></li>
+    <li><a href="#" onclick="gp('join');closeMob();return false;">Participa</a></li>
+  </ul>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="pg on" id="pg-home">
+  <section class="hero">
+
+<div class="hero-bar rv">
+      <span class="hero-bar-l">001 · SIMBIOSIS · Sistema de mediación cultural</span>
+      <span class="hero-bar-r">Madrid, 2025–2026</span>
+    </div>
+    <!-- Minimal editorial content -->
+    <div class="hero-mid rv d1">
+      <div class="hero-mid-text">
+        <p class="hero-claim">Un proyecto que pone en valor la obra de pintores emergentes a través del diseño gráfico, la música original y los visuales digitales. La pintura, siempre al centro.</p>
+        <div class="hero-ctas">
+          <a class="btn" href="#" onclick="gp('works');return false;">Explorar obras<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+          <a class="btn hero-lab" href="#lab" onclick="gp('lab');return false;">Entrar al Lab<span class="lab-arr" aria-hidden="true">↗</span></a>
+          <a class="btn" href="#" onclick="gp('proj');return false;" style="opacity:.38;">Ver proyecto</a>
+        </div>
+      </div>
+
+    </div>
+    <!-- Wordmark with subtle border frame -->
+    <div class="hero-wm rv d2">
+      <div class="hero-wm-frame">
+      <svg style="display:block;width:100%;height:auto;" id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176.27 30">
+  <g id="Capa_1-2" data-name="Capa 1">
+    <g>
+      <path d="M5.81,28.77c-1.8-.82-3.19-2-4.18-3.54-.98-1.54-1.53-3.34-1.64-5.38h4.67c.08,1.31.46,2.44,1.15,3.4.68.96,1.58,1.69,2.68,2.19,1.11.5,2.35.76,3.74.76,2.05,0,3.65-.4,4.81-1.19,1.16-.79,1.74-1.91,1.74-3.36,0-1.2-.44-2.14-1.31-2.82-.87-.68-2.18-1.2-3.93-1.56l-4.54-.98c-2.37-.49-4.3-1.41-5.77-2.76-1.47-1.35-2.21-3.09-2.21-5.22,0-1.61.46-3.04,1.39-4.3.93-1.25,2.21-2.24,3.85-2.95,1.64-.71,3.49-1.06,5.57-1.06,2.18,0,4.09.38,5.73,1.13,1.64.75,2.91,1.8,3.81,3.15.9,1.35,1.4,2.94,1.51,4.77h-4.67c-.06-1.04-.34-1.94-.86-2.72s-1.26-1.39-2.23-1.84c-.97-.45-2.12-.68-3.46-.68-1.15,0-2.18.17-3.09.51-.91.34-1.63.82-2.15,1.43-.52.61-.78,1.33-.78,2.15,0,1.15.4,2.04,1.21,2.68.8.64,2.04,1.14,3.7,1.49l4.95,1.02c2.4.52,4.32,1.45,5.75,2.78,1.43,1.34,2.15,3.08,2.15,5.24,0,1.69-.45,3.21-1.35,4.54-.9,1.34-2.2,2.39-3.89,3.17-1.69.78-3.71,1.17-6.06,1.17s-4.5-.41-6.3-1.23Z"/>
+      <path d="M24.64.7h4.54v28.65h-4.54V.7Z"/>
+      <path d="M31.64.7h7.16l7.94,21.28c.38,1.04.71,1.99.98,2.87.08-.19.14-.37.16-.53.16-.46.29-.85.39-1.17.1-.31.24-.7.43-1.17L56.48.7h7.08v28.65h-4.42V8.92c0-1.56.01-2.82.04-3.81l-8.8,24.23h-5.36l-9.05-24.23c.03,1.23.04,2.5.04,3.81v20.42h-4.38V.7Z"/>
+      <path d="M66.02.7h11.62c2.87,0,5.16.59,6.88,1.78,1.72,1.19,2.58,2.99,2.58,5.42,0,1.58-.49,2.92-1.47,4.01-.98,1.09-2.23,1.86-3.72,2.29,1.86.49,3.32,1.34,4.38,2.54,1.06,1.2,1.6,2.69,1.6,4.46,0,1.99-.5,3.59-1.51,4.79-1.01,1.2-2.34,2.06-3.99,2.58-1.65.52-3.5.78-5.55.78h-10.8V.7ZM80.03,12.03c.8-.33,1.41-.8,1.8-1.41.4-.61.59-1.36.59-2.23,0-1.23-.42-2.18-1.25-2.86-.83-.68-2.15-1.02-3.95-1.02h-6.71v8.02h6.55c1.17,0,2.16-.16,2.97-.49ZM81.75,24.35c.97-.76,1.45-1.91,1.45-3.44s-.47-2.68-1.41-3.46c-.94-.78-2.49-1.17-4.65-1.17h-6.63v9.21h6.71c2.05,0,3.55-.38,4.52-1.15Z"/>
+      <path d="M89.3.7h4.54v28.65h-4.54V.7Z"/>
+      <path d="M102.26,28.18c-2.09-1.21-3.73-2.95-4.93-5.22-1.2-2.26-1.8-4.91-1.8-7.94s.6-5.59,1.8-7.86c1.2-2.26,2.84-4.02,4.93-5.28,2.09-1.25,4.44-1.88,7.06-1.88s4.98.63,7.08,1.88c2.1,1.26,3.76,3.02,4.97,5.3,1.21,2.28,1.82,4.89,1.82,7.84s-.61,5.68-1.82,7.94c-1.21,2.27-2.87,4-4.97,5.22-2.1,1.21-4.46,1.82-7.08,1.82s-4.97-.61-7.06-1.82ZM114.13,24.86c1.38-.89,2.45-2.17,3.21-3.85.76-1.68,1.15-3.68,1.15-6s-.38-4.24-1.15-5.93c-.76-1.69-1.84-2.99-3.23-3.89-1.39-.9-2.99-1.35-4.79-1.35s-3.38.45-4.75,1.35c-1.36.9-2.43,2.2-3.19,3.89-.76,1.69-1.15,3.67-1.15,5.93s.37,4.28,1.12,5.98c.75,1.69,1.81,2.98,3.17,3.87,1.36.89,2.96,1.33,4.79,1.33s3.43-.44,4.81-1.33Z"/>
+      <path d="M128.55,28.77c-1.8-.82-3.19-2-4.18-3.54-.98-1.54-1.53-3.34-1.64-5.38h4.67c.08,1.31.46,2.44,1.15,3.4.68.96,1.58,1.69,2.68,2.19,1.11.5,2.35.76,3.74.76,2.05,0,3.65-.4,4.81-1.19,1.16-.79,1.74-1.91,1.74-3.36,0-1.2-.44-2.14-1.31-2.82-.87-.68-2.18-1.2-3.93-1.56l-4.54-.98c-2.37-.49-4.3-1.41-5.77-2.76-1.47-1.35-2.21-3.09-2.21-5.22,0-1.61.46-3.04,1.39-4.3.93-1.25,2.21-2.24,3.85-2.95,1.64-.71,3.49-1.06,5.57-1.06,2.18,0,4.09.38,5.73,1.13,1.64.75,2.91,1.8,3.81,3.15.9,1.35,1.4,2.94,1.51,4.77h-4.67c-.06-1.04-.34-1.94-.86-2.72s-1.26-1.39-2.23-1.84c-.97-.45-2.12-.68-3.46-.68-1.15,0-2.18.17-3.09.51-.91.34-1.63.82-2.15,1.43-.52.61-.78,1.33-.78,2.15,0,1.15.4,2.04,1.21,2.68.8.64,2.04,1.14,3.7,1.49l4.95,1.02c2.4.52,4.32,1.45,5.75,2.78,1.43,1.34,2.15,3.08,2.15,5.24,0,1.69-.45,3.21-1.35,4.54-.9,1.34-2.2,2.39-3.89,3.17-1.69.78-3.71,1.17-6.06,1.17s-4.5-.41-6.3-1.23Z"/>
+      <path d="M147.38.7h4.54v28.65h-4.54V.7Z"/>
+      <path d="M158.67,28.77c-1.8-.82-3.19-2-4.18-3.54-.98-1.54-1.53-3.34-1.64-5.38h4.67c.08,1.31.46,2.44,1.15,3.4.68.96,1.58,1.69,2.68,2.19,1.11.5,2.35.76,3.74.76,2.05,0,3.65-.4,4.81-1.19,1.16-.79,1.74-1.91,1.74-3.36,0-1.2-.44-2.14-1.31-2.82-.87-.68-2.18-1.2-3.93-1.56l-4.54-.98c-2.37-.49-4.3-1.41-5.77-2.76-1.47-1.35-2.21-3.09-2.21-5.22,0-1.61.46-3.04,1.39-4.3.93-1.25,2.21-2.24,3.85-2.95,1.64-.71,3.49-1.06,5.57-1.06,2.18,0,4.09.38,5.73,1.13,1.64.75,2.91,1.8,3.81,3.15.9,1.35,1.4,2.94,1.51,4.77h-4.67c-.06-1.04-.34-1.94-.86-2.72s-1.26-1.39-2.23-1.84c-.97-.45-2.12-.68-3.46-.68-1.15,0-2.18.17-3.09.51-.91.34-1.63.82-2.15,1.43-.52.61-.78,1.33-.78,2.15,0,1.15.4,2.04,1.21,2.68.8.64,2.04,1.14,3.7,1.49l4.95,1.02c2.4.52,4.32,1.45,5.75,2.78,1.43,1.34,2.15,3.08,2.15,5.24,0,1.69-.45,3.21-1.35,4.54-.9,1.34-2.2,2.39-3.89,3.17-1.69.78-3.71,1.17-6.06,1.17s-4.5-.41-6.3-1.23Z"/>
+    </g>
+  </g>
+</svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="lab">001 · Concepto</span><span class="lab">La pintura siempre al centro</span></div>
+    <div class="cx">
+      <div class="cx-l rv rv-l d1">
+        <h2 class="cx-tit">Un sistema para acompañar<br>sin protagonizar.</h2>
+        <nav class="cx-layers" aria-label="Capas de cada colaboración">
+          <a href="#obras" onclick="gp('works');return false;"><span class="cx-n">01</span><span class="cx-w">Música original</span><span class="cx-a" aria-hidden="true">↗</span></a>
+          <a href="#obras" onclick="gp('works');return false;"><span class="cx-n">02</span><span class="cx-w">Visual 3D</span><span class="cx-a" aria-hidden="true">↗</span></a>
+          <a href="#lab" onclick="gp('lab');return false;"><span class="cx-n">03</span><span class="cx-w">Lab</span><span class="cx-a" aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <div class="cx-txt rv rv-r d2">
+        <p class="tb">Muchos artistas plásticos emergentes producen obra de forma constante pero carecen de un contexto adecuado para presentarla. Esto no es una falta de calidad: es una falta de herramientas. La forma en que una obra se muestra influye directamente en cómo se percibe y en el valor que se le da.</p>
+        <p class="tb">SIMBIOSIS parte de esa realidad. Para cada cuadro se construye un universo propio: una pieza musical original que traduce su atmósfera, unos visuales 3D generativos que responden a la música, y un entorno digital que lo integra todo de forma coherente. El diseño actúa como mediador, no como protagonista.</p>
+        <p class="tb">El objetivo no es espectáculo. Es contextualización. Ayudar a que el espectador se acerque a la obra desde lo emocional y lo sensorial, y ayudar al propio artista a reconocer el valor de lo que crea.</p>
+        <a class="btn" href="#" onclick="gp('proj');return false;">Leer el proyecto<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head rv"><span class="lab">002 · Obras</span><span class="lab">2 colaboraciones activas</span></div>
+    <div class="gallery">
+      <div class="gcard rv rv-s d1" style="--gc-col:#1B4F7A" onclick="openDet('olas')">
+        <div class="gcard-img"><div class="gcard-img-inner"><img src="assets/img/olas.jpg" alt="Olas" loading="lazy"></div></div>
+        <div class="gcard-body">
+          <div class="gpal"><div class="gdot" style="background:#1B4F7A;"></div><div class="gdot" style="background:#5BA4CF;"></div><div class="gdot" style="background:#C8E6F5;"></div></div>
+          <p class="gnum">Colaboración 01</p><p class="gart">María Paz Alonso González</p>
+          <h3 class="gtit">Olas</h3>
+          <p class="gatm">Técnica mixta. Azules, espumas, el movimiento perpetuo de la ola.</p>
+          <div class="gtags"><span class="gtag">Ambient</span><span class="gtag">Contrabajo</span><span class="gtag">54 BPM</span></div>
+          <div class="gcard-actions"><a class="btn" href="#obra/olas" onclick="openDet('olas');return false;">Ver experiencia<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="gcard-lab" href="lab/olas/" style="--lc:#4ab8e8" onclick="event.stopPropagation();">Abrir en el Lab<span class="lab-arr" aria-hidden="true">↗</span></a></div>
+        </div>
+      </div>
+      <div class="gcard rv rv-s d2" style="--gc-col:#027333" onclick="openDet('campo')">
+        <div class="gcard-img"><div class="gcard-img-inner"><img src="assets/img/campo.jpg" alt="Campo" loading="lazy"></div></div>
+        <div class="gcard-body">
+          <div class="gpal"><div class="gdot" style="background:#027333;"></div><div class="gdot" style="background:#29A63C;"></div><div class="gdot" style="background:#A9F288;"></div></div>
+          <p class="gnum">Colaboración 02</p><p class="gart">Rosa Naranjo</p>
+          <h3 class="gtit">Campo</h3>
+          <p class="gatm">Verde intenso, figura pixelada. Un sueño sobre margaritas y cuidado.</p>
+          <div class="gtags"><span class="gtag">Piano felt</span><span class="gtag">Granular</span><span class="gtag">52 BPM</span></div>
+          <div class="gcard-actions"><a class="btn" href="#obra/campo" onclick="openDet('campo');return false;">Ver experiencia<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="gcard-lab" href="lab/campo/" style="--lc:#027333" onclick="event.stopPropagation();">Abrir en el Lab<span class="lab-arr" aria-hidden="true">↗</span></a></div>
+        </div>
+      </div>
+      <div class="gcard gpend rv rv-s d3"><div class="gpend-ph"><div class="gpend-ph-inner"><span class="lab">En proceso</span></div></div><div class="gcard-body"><p class="gnum">Colaboración 03</p><h3 class="gtit" style="opacity:.25;">—</h3></div></div>
+    </div>
+  </section>
+
+  <section class="lab-home" id="lab-home">
+    <div class="sec-head sec-head-inv rv"><span class="lab-inv">003 · SIMBIOSIS Lab</span><span class="lab-inv">Entra en cada cuadro</span></div>
+    <div class="lab-home-intro rv">
+      <h2 class="td-inv">¿Qué ocurre cuando una pintura<br>se convierte en partículas?</h2>
+      <div>
+        <p class="tb-inv" style="margin-bottom:20px;">En el Lab cada cuadro se descompone en miles de partículas que respiran con su música. Puedes orbitar, acercarte, cambiar entre la vista pictórica y el ecosistema, y guardar tu propia imagen.</p>
+        <a class="bfill bfill-inv" href="#lab" onclick="gp('lab');return false;">Ver todo el Lab<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div class="labcards rv" data-labcards="olas,campo,imagen"></div>
+  </section>
+
+  <section class="join-cta">
+    <div class="rv rv-l">
+      <p class="tl" style="margin-bottom:12px;">¿Eres pintor?</p>
+      <h2 class="td" style="margin-bottom:16px;">Trabajemos juntos.</h2>
+      <p class="tb" style="margin-bottom:22px;max-width:280px;">Si tienes una obra y quieres explorar cómo presentarla desde el diseño, el sonido y lo digital, escríbenos.</p>
+      <a class="btn" href="#" onclick="gp('join');return false;">Participar en SIMBIOSIS<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+    </div>
+    <div class="rv d2" style="display:flex;align-items:center;justify-content:flex-end;">
+      <svg viewBox="0 0 320 320" style="width:min(180px,28vw);height:auto;opacity:.06;" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="80" cy="200" r="60" stroke="#050505" stroke-width="1"/>
+        <circle cx="240" cy="160" r="48" stroke="#050505" stroke-width="1"/>
+        <circle cx="130" cy="80" r="38" stroke="#050505" stroke-width="1"/>
+        <line x1="80" y1="200" x2="240" y2="160" stroke="#050505" stroke-width=".6"/>
+        <line x1="80" y1="200" x2="130" y2="80" stroke="#050505" stroke-width=".6"/>
+        <line x1="240" y1="160" x2="130" y2="80" stroke="#050505" stroke-width=".6"/>
+      </svg>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <div class="ft-g">
+      <div class="ft-l">
+        <p class="tl-inv" style="margin-bottom:12px;">Contacto</p>
+        <p style="font-size:17px;font-weight:500;color:var(--w);letter-spacing:-.01em;margin-bottom:12px;">hola@simbiosis.studio</p>
+        <p class="tb-inv">Madrid, España · 2025–2026</p>
+      </div>
+      <div class="ft-r">
+        <ul class="ft-nav">
+          <li><a href="#" onclick="gp('proj');return false;">Proyecto</a></li>
+          <li><a href="#" onclick="gp('works');return false;">Obras</a></li>
+          <li><a href="#" onclick="gp('art');return false;">Artistas</a></li>
+          <li><a href="#" onclick="gp('proc');return false;">Proceso</a></li>
+          <li><a href="#" onclick="gp('lab');return false;">Lab</a></li>
+          <li><a href="#" onclick="gp('join');return false;">Participa</a></li>
+        </ul>
+        <ul class="ft-nav ft-lab">
+          <li class="ft-lab-h">SIMBIOSIS Lab</li>
+          <li><a href="lab/olas/">Lab · Olas</a></li>
+          <li><a href="lab/campo/">Lab · Campo</a></li>
+          <li><a href="lab/imagen/">Lab · Imagen libre</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <div><svg style="height:9px;width:auto;opacity:.18;" id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196.39 30">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <g id="Capa_1-2" data-name="Capa 1">
+    <g>
+      <g>
+        <circle class="cls-1" cx="3.48" cy="20.27" r="3.48"/>
+        <circle class="cls-1" cx="14.37" cy="17.22" r="3.28"/>
+        <circle class="cls-1" cx="5.91" cy="9.35" r="3.09"/>
+      </g>
+      <g>
+        <path class="cls-1" d="M27.46,28.81c-1.75-.79-3.11-1.94-4.06-3.43-.96-1.49-1.45-3.24-1.48-5.23h3.82c.08,1.37.46,2.56,1.13,3.57.67,1.01,1.58,1.79,2.73,2.34,1.15.55,2.48.82,3.98.82,2.32,0,4.12-.47,5.4-1.42,1.27-.94,1.91-2.21,1.91-3.8,0-1.29-.49-2.29-1.46-3.02-.97-.72-2.39-1.31-4.25-1.74l-4.27-.98c-2.38-.55-4.31-1.48-5.79-2.81-1.48-1.33-2.22-3.03-2.22-5.11,0-1.53.45-2.91,1.35-4.12.9-1.22,2.15-2.17,3.75-2.85,1.6-.68,3.4-1.03,5.4-1.03s3.86.36,5.44,1.07c1.57.71,2.81,1.72,3.71,3.04.9,1.31,1.41,2.85,1.52,4.6h-3.82c-.08-1.12-.42-2.1-1-2.93-.59-.83-1.39-1.48-2.4-1.93-1.01-.45-2.19-.68-3.53-.68-1.23,0-2.34.19-3.32.57-.98.38-1.76.92-2.32,1.6-.56.68-.84,1.46-.84,2.34,0,1.23.41,2.23,1.23,3,.82.77,2.08,1.34,3.78,1.72l5.09,1.15c2.43.57,4.36,1.51,5.77,2.81,1.41,1.3,2.11,2.99,2.11,5.07,0,1.59-.46,3.03-1.37,4.33-.92,1.3-2.22,2.33-3.92,3.1-1.7.77-3.69,1.15-5.99,1.15s-4.32-.4-6.07-1.19Z"/>
+        <path class="cls-1" d="M46.62.66h3.74v28.73h-3.74V.66Z"/>
+        <path class="cls-1" d="M53.49.66h5.83l8.62,21.87c.41,1.04.82,2.08,1.23,3.12.08-.19.15-.38.21-.57.22-.57.38-1.01.49-1.29.11-.29.27-.7.49-1.25L78.9.66h5.75v28.73h-3.69V4.23l-9.77,25.16h-4.19l-9.81-25.12v25.12h-3.69V.66Z"/>
+        <path class="cls-1" d="M87.68.66h11.2c2.79,0,5.01.6,6.65,1.81,1.64,1.2,2.46,3.01,2.46,5.42,0,1.5-.46,2.83-1.38,3.96-.92,1.14-2.06,1.92-3.43,2.36,1.72.55,3.07,1.43,4.04,2.65.97,1.22,1.46,2.7,1.46,4.45,0,2.02-.49,3.63-1.48,4.82-.98,1.19-2.28,2.03-3.9,2.52s-3.45.74-5.5.74h-10.14V.66ZM101.51,12.23c.88-.36,1.54-.88,1.99-1.58.45-.7.68-1.52.68-2.48,0-1.37-.44-2.44-1.33-3.22-.89-.78-2.29-1.17-4.21-1.17h-7.22v8.99h6.94c1.23,0,2.28-.18,3.16-.53ZM103.32,24.95c1.04-.85,1.56-2.13,1.56-3.86,0-1.61-.51-2.88-1.52-3.8-1.01-.92-2.71-1.37-5.09-1.37h-6.85v10.3h7.02c2.22,0,3.84-.42,4.88-1.27Z"/>
+        <path class="cls-1" d="M110.66.66h3.74v28.73h-3.74V.66Z"/>
+        <path class="cls-1" d="M123.2,28.13c-2.07-1.24-3.69-3-4.88-5.27-1.19-2.27-1.79-4.88-1.79-7.84s.6-5.57,1.79-7.84c1.19-2.27,2.82-4.04,4.88-5.29,2.07-1.26,4.38-1.89,6.96-1.89s4.93.63,7,1.89c2.07,1.26,3.69,3.02,4.86,5.29,1.18,2.27,1.76,4.88,1.76,7.84s-.59,5.57-1.78,7.84c-1.19,2.27-2.82,4.03-4.88,5.27-2.07,1.25-4.38,1.87-6.96,1.87s-4.89-.62-6.96-1.87ZM135.25,25.44c1.45-.96,2.58-2.33,3.39-4.12.81-1.79,1.21-3.89,1.21-6.3s-.4-4.51-1.21-6.3c-.81-1.79-1.94-3.17-3.41-4.12-1.46-.96-3.15-1.44-5.07-1.44s-3.56.48-5.03,1.44c-1.46.96-2.61,2.33-3.43,4.12-.82,1.79-1.23,3.89-1.23,6.3s.4,4.51,1.21,6.3c.81,1.79,1.94,3.17,3.39,4.12,1.45.96,3.15,1.44,5.09,1.44s3.64-.48,5.09-1.44Z"/>
+        <path class="cls-1" d="M149.42,28.81c-1.75-.79-3.11-1.94-4.06-3.43-.96-1.49-1.45-3.24-1.48-5.23h3.82c.08,1.37.46,2.56,1.13,3.57.67,1.01,1.58,1.79,2.73,2.34,1.15.55,2.48.82,3.98.82,2.32,0,4.12-.47,5.4-1.42,1.27-.94,1.91-2.21,1.91-3.8,0-1.29-.49-2.29-1.46-3.02-.97-.72-2.39-1.31-4.25-1.74l-4.27-.98c-2.38-.55-4.31-1.48-5.79-2.81-1.48-1.33-2.22-3.03-2.22-5.11,0-1.53.45-2.91,1.35-4.12.9-1.22,2.15-2.17,3.75-2.85,1.6-.68,3.4-1.03,5.4-1.03s3.86.36,5.44,1.07c1.57.71,2.81,1.72,3.71,3.04.9,1.31,1.41,2.85,1.52,4.6h-3.82c-.08-1.12-.42-2.1-1-2.93-.59-.83-1.39-1.48-2.4-1.93-1.01-.45-2.19-.68-3.53-.68-1.23,0-2.34.19-3.32.57-.98.38-1.76.92-2.32,1.6-.56.68-.84,1.46-.84,2.34,0,1.23.41,2.23,1.23,3,.82.77,2.08,1.34,3.78,1.72l5.09,1.15c2.43.57,4.36,1.51,5.77,2.81,1.41,1.3,2.11,2.99,2.11,5.07,0,1.59-.46,3.03-1.37,4.33-.92,1.3-2.22,2.33-3.92,3.1-1.7.77-3.69,1.15-5.99,1.15s-4.32-.4-6.07-1.19Z"/>
+        <path class="cls-1" d="M168.28.66h3.74v28.73h-3.74V.66Z"/>
+        <path class="cls-1" d="M179.03,28.81c-1.75-.79-3.11-1.94-4.06-3.43-.96-1.49-1.45-3.24-1.48-5.23h3.82c.08,1.37.46,2.56,1.13,3.57.67,1.01,1.58,1.79,2.73,2.34,1.15.55,2.48.82,3.98.82,2.32,0,4.12-.47,5.4-1.42,1.27-.94,1.91-2.21,1.91-3.8,0-1.29-.49-2.29-1.46-3.02-.97-.72-2.39-1.31-4.25-1.74l-4.27-.98c-2.38-.55-4.31-1.48-5.79-2.81-1.48-1.33-2.22-3.03-2.22-5.11,0-1.53.45-2.91,1.35-4.12.9-1.22,2.15-2.17,3.75-2.85,1.6-.68,3.4-1.03,5.4-1.03s3.86.36,5.44,1.07c1.57.71,2.81,1.72,3.71,3.04.9,1.31,1.41,2.85,1.52,4.6h-3.82c-.08-1.12-.42-2.1-1-2.93-.59-.83-1.39-1.48-2.4-1.93-1.01-.45-2.19-.68-3.53-.68-1.23,0-2.34.19-3.32.57-.98.38-1.76.92-2.32,1.6-.56.68-.84,1.46-.84,2.34,0,1.23.41,2.23,1.23,3,.82.77,2.08,1.34,3.78,1.72l5.09,1.15c2.43.57,4.36,1.51,5.77,2.81,1.41,1.3,2.11,2.99,2.11,5.07,0,1.59-.46,3.03-1.37,4.33-.92,1.3-2.22,2.33-3.92,3.1-1.7.77-3.69,1.15-5.99,1.15s-4.32-.4-6.07-1.19Z"/>
+      </g>
+    </g>
+  </g>
+</svg></div>
+      <p style="font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.14);">Alfonso Rodríguez de Rivas · TFG UDIT 2025–2026</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ══ WORKS ══ -->
+<div class="pg" id="pg-works">
+  <div class="sec-head rv"><span class="lab">002 · Obras</span><span class="lab">Colaboraciones activas</span></div>
+  <div class="gallery">
+    <div class="gcard rv rv-s d1" style="--gc-col:#1B4F7A" onclick="openDet('olas')">
+      <div class="gcard-img"><div class="gcard-img-inner"><img src="assets/img/olas.jpg" alt="Olas" loading="lazy"></div></div>
+      <div class="gcard-body">
+        <div class="gpal"><div class="gdot" style="background:#1B4F7A;"></div><div class="gdot" style="background:#5BA4CF;"></div><div class="gdot" style="background:#C8E6F5;"></div></div>
+        <p class="gnum">Col. 01</p><p class="gart">María Paz Alonso González</p>
+        <h3 class="gtit">Olas</h3><p class="gatm">Técnica mixta · Ambient · 54 BPM</p>
+        <div class="gcard-actions" style="margin-top:auto;"><a class="btn" href="#obra/olas" onclick="openDet('olas');return false;">Ver universo<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="gcard-lab" href="lab/olas/" style="--lc:#4ab8e8" onclick="event.stopPropagation();">Abrir en el Lab<span class="lab-arr" aria-hidden="true">↗</span></a></div>
+      </div>
+    </div>
+    <div class="gcard rv rv-s d2" style="--gc-col:#027333" onclick="openDet('campo')">
+      <div class="gcard-img"><div class="gcard-img-inner"><img src="assets/img/campo.jpg" alt="Campo" loading="lazy"></div></div>
+      <div class="gcard-body">
+        <div class="gpal"><div class="gdot" style="background:#027333;"></div><div class="gdot" style="background:#29A63C;"></div><div class="gdot" style="background:#A9F288;"></div></div>
+        <p class="gnum">Col. 02</p><p class="gart">Rosa Naranjo</p>
+        <h3 class="gtit">Campo</h3><p class="gatm">Óleo y acrílico · Piano felt · 52 BPM</p>
+        <div class="gcard-actions" style="margin-top:auto;"><a class="btn" href="#obra/campo" onclick="openDet('campo');return false;">Ver universo<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="gcard-lab" href="lab/campo/" style="--lc:#027333" onclick="event.stopPropagation();">Abrir en el Lab<span class="lab-arr" aria-hidden="true">↗</span></a></div>
+      </div>
+    </div>
+    <div class="gcard gpend rv rv-s d3"><div class="gpend-ph"><div class="gpend-ph-inner"><span class="lab">En proceso</span></div></div><div class="gcard-body"><p class="gnum">Col. 03</p><h3 class="gtit" style="opacity:.25;">—</h3></div></div>
+  </div>
+</div>
+
+<!-- ══ DETAIL ══ -->
+<div class="pg ink-page" id="pg-det">
+  <div class="det-hero">
+    <div class="det-img-z"><button class="dimg-btn" id="dimg-btn" type="button" onclick="openPV()" aria-label="Ver el cuadro ampliado"><img id="dimg" src="" alt=""><span class="dimg-hint">Ver el cuadro ↗</span></button></div>
+    <div class="det-inf">
+      <button class="btn" style="margin-bottom:28px;width:fit-content;" onclick="gp('works')">← Obras</button>
+      <div class="dpal" id="dpal" style="margin-bottom:22px;"></div>
+      <p class="dart" id="dart" style="color:var(--g2);"></p>
+      <h1 class="dtit" id="dtit" style="color:var(--k);"></h1>
+      <p class="datm" id="datm" style="color:var(--g2);max-width:340px;"></p>
+      <div class="dtags" id="dtags"></div>
+      <!-- Reproductor: la composición como una marea de partículas con los colores de la obra -->
+      <div class="plyr-big" id="plyr-big">
+        <div class="plyr-wave-zone">
+          <canvas id="wave-canvas" class="wave-canvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="ptrk" id="ptrk" hidden><div class="pfl" id="pfl"></div></div>
+        <div class="plyr-info">
+          <button class="pb-big" id="pb" onclick="togPlay()" aria-label="Reproducir o pausar"><svg id="pico" width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M1 1L9 6L1 11V1Z"/></svg></button>
+          <div class="plyr-meta"><div class="ptit" id="ptit"></div><div class="psub" id="psub"></div></div>
+          <div class="plyr-time" id="ptime">0:00 / 0:00</div>
+        </div>
+      </div>
+      <a class="det-lab-btn" id="det-lab-btn" href="lab/olas/"><svg class="lab-iso" viewBox="0 0 52.29 51.83" aria-hidden="true"><circle cx="10.32" cy="41.51" r="10.32"/><circle cx="42.57" cy="32.48" r="9.72"/><circle cx="17.51" cy="9.15" r="9.15"/></svg><span id="det-lab-txt">Explorar esta obra en el Lab</span><span class="det-lab-arrow">→</span></a>
+    </div>
+  </div>
+  <div class="art-block">
+    <div class="ab-l">
+      <div>
+        <p class="tl" style="margin-bottom:10px;">Sobre la artista</p>
+        <h3 class="th" id="ab-name" style="margin-bottom:8px;"></h3>
+        <p class="tb" id="ab-bio"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <a class="ig-btn" id="ab-ig" href="#" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          Instagram
+        </a>
+        <a class="btn" id="ab-web" href="#" target="_blank">Más sobre la artista<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+      </div>
+    </div>
+    <div class="ab-r">
+      <p class="tl" style="margin-bottom:14px;">Obras en SIMBIOSIS</p>
+      <div id="ab-works" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+  <div class="det-secs">
+    <div class="dsec-viz" id="viz-sec">
+      <div class="viz-header">
+        <div>
+          <p class="tl-inv" style="margin-bottom:6px;">Spot · Visual generativo</p>
+          <p class="tb-inv" id="dvd" style="max-width:500px;"></p>
+        </div>
+        <button class="viz-expand-btn" id="viz-expand-btn" onclick="toggleVizFull()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 5V1H5M9 1H13V5M13 9V13H9M5 13H1V9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+          Ver en pantalla completa
+        </button>
+      </div>
+      <div class="viz-wrap" id="viz-wrap">
+        <video id="vid-det" autoplay loop muted playsinline disablepictureinpicture oncontextmenu="return false;"
+          style="width:100%;height:100%;object-fit:cover;display:block;background:#000;">
+        </video>
+        <canvas id="cvdet" style="display:none;"></canvas>
+      </div>
+    </div>
+    <!-- Invitación al Lab: justo después del visual -->
+  <div class="lab-invite" id="lab-invite">
+    <a class="li-left" id="li-left" href="lab/olas/" aria-label="Abrir el Lab de esta obra">
+      <video id="li-video" autoplay loop muted playsinline preload="metadata"></video>
+    </a>
+    <div class="li-right">
+      <p class="tl" style="margin-bottom:10px;">SIMBIOSIS Lab</p>
+      <h3 class="td" style="margin-bottom:14px;" id="li-title">Explora esta obra en el Lab</h3>
+      <p class="tb" style="margin-bottom:22px;" id="li-desc">Entra en el cuadro convertido en partículas. Cada punto lleva el color exacto del lienzo y reacciona a su música en tiempo real. Puedes orbitar, ajustar el viento y cambiar entre la vista pictórica y el ecosistema.</p>
+      <a class="bfill bfill-inv" href="lab/olas/" id="li-btn">Entrar al Lab<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a>
+    </div>
+  </div>
+    <div class="dsec">
+      <div class="dsl">
+        <p class="tl-inv" style="margin-bottom:12px;">Sobre la obra</p>
+        <h3 style="font-size:15px;font-weight:500;color:var(--w);letter-spacing:-.01em;margin-bottom:12px;" id="dat"></h3>
+        <p class="tb-inv" id="dab"></p>
+      </div>
+      <div class="dsr">
+        <p class="tl-inv" style="margin-bottom:14px;">Parámetros activos</p>
+        <div id="dpm" class="rlist"></div>
+      </div>
+    </div>
+    <div class="dsfull">
+      <p class="tl-inv" style="margin-bottom:14px;">Referencias sonoras</p>
+      <div id="drf" class="rlist" style="display:grid;grid-template-columns:1fr 1fr;"></div>
+    </div>
+    <div style="padding:32px var(--pad);border-top:1px solid var(--lw);display:flex;gap:16px;flex-wrap:wrap;">
+      <a class="btn" href="#" onclick="gp('works');return false;">← Volver a obras</a>
+      <a class="btn" id="dnx" href="#" style="opacity:.38;">Obra siguiente →</a>
+    </div>
+  </div>
+
+  <div class="pack-sec">
+    <div class="sec-head rv"><span class="lab">El objeto</span><span class="lab">Edición limitada</span></div>
+    <div class="pack-g">
+      <div class="pk-l rv">
+        <p class="tl" style="margin-bottom:10px;">SIMBIOSIS Pack</p>
+        <h2 class="td" style="margin-bottom:14px;">La obra, la música<br>y el universo visual.</h2>
+        <p class="tb" style="margin-bottom:10px;">Cada colaboración genera un objeto único de edición limitada. No una reproducción: el lienzo original de la artista, junto al vinilo con la composición y un CD. La tarjeta de rasca desvela los accesos secretos al visual 4K y a la descarga de la música en la máxima calidad.</p>
+        <p class="tb" style="margin-bottom:18px;">Todo numerado. Todo único. No hay reimpresiones, no hay segundas unidades del mismo número.</p>
+        <div class="rule" style="margin-bottom:18px;"></div>
+        <p class="tl" style="margin-bottom:10px;">El pack incluye</p>
+        <div class="pk-inc">
+          <div class="pk-item">El lienzo original firmado por la artista</div>
+          <div class="pk-item">Vinilo con la composición musical original</div>
+          <div class="pk-item">CD con la pieza en calidad sin comprimir</div>
+          <div class="pk-item">Tarjeta rasca con acceso secreto a la descarga del visual 4K</div>
+          <div class="pk-item">Enlace privado para descargar la canción en WAV máxima calidad</div>
+        </div>
+        <div class="pk-note"><p>Edición limitada y numerada</p><p>Solo se producen las unidades que resultan de la cola. Cada pack es numerado y único. No hay reimpresiones.</p></div>
+        <button class="bfill" onclick="openQ()" style="font-family:var(--f);cursor:default;">Unirme a la cola de espera<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="pk-r rv d2" style="flex-direction:column;gap:0;padding:40px var(--pad);">
+        <div style="margin-bottom:28px;">
+          <div class="pack-carousel" id="pack-car">
+            <div class="pack-slides" id="pack-slides">
+              <img id="pack-img-0" src="" alt="">
+              <img id="pack-img-1" src="" alt="">
+            </div>
+            <button class="pack-nav prev" onclick="packNav(-1)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M6.5 1.5L3 5l3.5 3.5" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+            <button class="pack-nav next" onclick="packNav(1)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3.5 1.5L7 5l-3.5 3.5" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="pack-dots"><div class="pack-dot on" id="pd0" onclick="packGo(0)"></div><div class="pack-dot" id="pd1" onclick="packGo(1)"></div></div>
+          <div class="pack-caption" id="pack-cap"></div>
+        </div>
+        <div class="pcard" onclick="openQ()">
+          <div class="pcard-top">
+            <img id="pimg" src="" alt="">
+            <span class="pcard-tag">Edición limitada</span>
+            <div class="pcard-iso"><svg style="width:14px;height:auto;" id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 51.41 50.96">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <g id="Capa_1-2" data-name="Capa 1">
+    <g>
+      <circle class="cls-1" cx="10.15" cy="40.81" r="10.14" transform="translate(-31.91 40.6) rotate(-75.75)"/>
+      <circle class="cls-1" cx="41.85" cy="31.93" r="9.55" transform="translate(.6 64.64) rotate(-75.75)"/>
+      <circle class="cls-1" cx="17.21" cy="9" r="9" transform="translate(4.25 23.47) rotate(-75.75)"/>
+    </g>
+  </g>
+</svg></div>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-name" id="pname">—</div>
+            <div class="pcard-items">
+              <div class="pcard-item">Lienzo original · firmado</div>
+              <div class="pcard-item">Vinilo + CD · composición original</div>
+              <div class="pcard-item">Tarjeta rasca · visual 4K + WAV</div>
+            </div>
+            <div class="pcard-price">Numerada · edición limitada</div>
+          </div>
+          <div class="scratch-wrap">
+            <span id="scr-lbl">Rasca para revelar el código</span>
+            <span id="scr-rev">SIM–2025–●●●●</span>
+            <canvas id="scr-cv"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROJECT ══ -->
+<div class="pg" id="pg-proj">
+  <div class="sec-head rv"><span class="lab">003 · El proyecto</span></div>
+  <div class="pj-scroll">
+    <div class="pj-stage"><canvas id="proj-cv" aria-hidden="true"></canvas></div>
+    <div class="pj-text">
+      <div class="pj-step on" data-stage="0">
+        <span class="pj-n">00</span><span class="tl">La pregunta</span>
+        <p class="pj-q">¿De qué manera puede el diseño gráfico y multimedia mediar entre la pintura emergente y su público, reforzando el valor de cada obra?</p>
+      </div>
+      <div class="pj-step" data-stage="1">
+        <span class="pj-n">01</span><span class="tl">Por qué nace</span>
+        <h3>Obra de calidad, sin contexto</h3>
+        <p>La práctica artística en España atraviesa una situación de precariedad estructural que afecta sobre todo a los pintores emergentes. La mayoría no vive de su obra, y contratar diseño, fotografía o una web les resulta inasumible.</p>
+        <p>Esa falta de recursos acaba cambiando cómo valoran su propio trabajo. La desvalorización no responde a una falta de calidad, sino a la ausencia de un contexto de presentación y comunicación, y buena parte de su obra se queda en un ámbito privado. La pintora entrevistada para el proyecto lo resumía así: se sentiría más segura compartiendo su obra si no tuviera que hacerlo sola, sino dentro de un proceso acompañado.</p>
+      </div>
+      <div class="pj-step" data-stage="2">
+        <span class="pj-n">02</span><span class="tl">Qué es</span>
+        <h3>El diseño como marco</h3>
+        <p>SIMBIOSIS es una identidad anónima que colabora con pintores emergentes para acompañar sus obras mediante diseño gráfico, música y visuales 3D. El diseño no actúa como protagonista, sino como marco: ordena, contextualiza y traduce para que la pintura se presente y se valore desde una experiencia más coherente y emocional.</p>
+        <p>Pintura, música y diseño gráfico trabajan desde una misma lógica, cada uno con su propio lenguaje. La obra nunca se modifica: se acompaña.</p>
+      </div>
+      <div class="pj-step" data-stage="3">
+        <span class="pj-n">03</span><span class="tl">Cómo funciona</span>
+        <h3>Un universo propio para cada cuadro</h3>
+        <p>A partir de cada obra se construyen cuatro capas, todas al servicio de la pintura y sin desplazarla del centro:</p>
+        <ul class="pj-list"><li><span>A</span>Una identidad gráfica que toma sus colores del propio cuadro.</li><li><span>B</span>Una composición musical original, hecha a partir de la conversación con la artista.</li><li><span>C</span>Un visual 3D hecho a mano en Cinema 4D y Houdini.</li><li><span>D</span>Una página en la plataforma y un Lab interactivo.</li></ul>
+        <p class="pj-after">No hay ningún elemento que no nazca de la pintura: el color del cuadro determina el color del sistema, su atmósfera el tempo y el timbre de la música, y su relato el comportamiento de las partículas del visual.</p>
+      </div>
+      <div class="pj-step" data-stage="4">
+        <span class="pj-n">04</span><span class="tl">Diferenciación</span>
+        <h3>Ni espectáculo ni catálogo</h3>
+        <p>En las exposiciones inmersivas el cuadro se convierte en espectáculo, en las galerías digitales se reduce a una ficha con precio y en las herramientas de remezcla se transforma. La obra siempre cede su lugar a otra cosa.</p>
+        <p>SIMBIOSIS trabaja de forma colaborativa con cada artista y mantiene el cuadro como centro de toda la experiencia. El kit único con el lienzo original se ofrece en subasta temporizada, y cada nueva colaboración se suma a una red de artistas que crece despacio y con cuidado.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ARTISTS ══ -->
+<div class="pg" id="pg-art">
+  <div class="sec-head rv"><span class="lab">004 · Artistas</span><span class="lab">02 artistas · 01 en proceso</span></div>
+  <div class="art-g">
+    <article class="acard rv rv-s d1">
+      <div class="ac-top"><span class="anum">01 · Olas</span><a class="ac-th" href="#obra/olas" onclick="openDet('olas');return false;" aria-label="Ver la obra"><img src="assets/img/olas.jpg" alt="Olas"></a></div>
+      <h3 class="aname">María Paz Alonso González</h3>
+      <p class="ac-disc">Pintura · técnica mixta sobre lienzo</p>
+      <p class="abio">Pintora con una larga trayectoria personal, con producción activa centrada en el paisaje marino y la naturaleza en movimiento. Su obra ha permanecido durante años en el ámbito privado.</p>
+      <p class="ac-q"><span class="tl">Lo que quería expresar</span>Calma, inmensidad y el poder contenido del agua.</p>
+      <div class="ac-links"><a class="btn" href="#obra/olas" onclick="openDet('olas');return false;">Ver la obra<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="ac-lab" href="lab/olas/">Lab ↗</a></div>
+    </article>
+    <article class="acard rv rv-s d2">
+      <div class="ac-top"><span class="anum">02 · Campo</span><a class="ac-th" href="#obra/campo" onclick="openDet('campo');return false;" aria-label="Ver la obra"><img src="assets/img/campo.jpg" alt="Campo"></a></div>
+      <h3 class="aname">Rosa Naranjo</h3>
+      <p class="ac-disc">Pintura · óleo y acrílico sobre lienzo</p>
+      <p class="abio">Artista plástica emergente. Su práctica parte de la exploración de sueños y memorias como fuentes de imagen.</p>
+      <p class="ac-q"><span class="tl">Lo que quería expresar</span>Un sueño: una figura sola en un campo abierto, entre la nostalgia y la paz difusa.</p>
+      <div class="ac-links"><a class="btn" href="#obra/campo" onclick="openDet('campo');return false;">Ver la obra<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a><a class="ac-lab" href="lab/campo/">Lab ↗</a></div>
+    </article>
+    <article class="acard acard-next rv rv-s d3">
+      <div class="ac-top"><span class="anum">03 · En proceso</span><span class="ac-th ac-th-empty" aria-hidden="true"></span></div>
+      <h3 class="aname">Próxima artista</h3>
+      <p class="ac-disc">Colaboración en proceso</p>
+      <p class="abio">La conversación con la siguiente artista ya ha empezado. Su nombre, su obra, su música y su visual aparecerán aquí.</p>
+      <p class="ac-q"><span class="tl">Fase actual</span>Conversación con la artista</p>
+      <div class="ac-links"><a class="btn" href="#participa" onclick="gp('join');return false;">¿Pintas? Participa<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></a></div>
+    </article>
+  </div>
+</div>
+
+<!-- ══ PROCESO (ink) ══ -->
+<div class="pg ink-page" id="pg-proc" data-w="olas" style="background:var(--k);padding-bottom:1px;">
+  <div class="sec-head sec-head-inv rv"><span class="lab-inv">005 · Proceso</span><span class="lab-inv">Pipeline de colaboración</span></div>
+  <div class="pc-scroll">
+    <div class="pc-stage">
+      <canvas id="proc-cv" aria-hidden="true"></canvas>
+      <div class="pc-work" role="group" aria-label="Obra"><button type="button" data-w="olas" class="on" aria-pressed="true">Olas</button><button type="button" data-w="campo" aria-pressed="false">Campo</button></div>
+    </div>
+    <div class="pc-steps">
+      <div class="paso on" data-stage="0"><span class="paso-n">01 / 07</span><h3>La conversación</h3><p class="paso-sub">Antes de abrir ningún software</p><p class="paso-d">Cada colaboración empieza con una conversación en profundidad con la artista: qué quiere transmitir, cómo se relaciona con su obra, cómo se define como creadora. Esa conversación es la materia prima de todo lo que viene después.</p><p class="paso-w"><span data-w="olas">En Olas aparecieron la calma, la inmensidad y el poder contenido del agua: la pintura como un espacio de quietud en el que cabe todo.</span><span data-w="campo">Campo nació de un sueño: una figura sola en un campo abierto, entre la nostalgia y la paz difusa que solo tienen los sueños.</span></p></div>
+      <div class="paso" data-stage="1"><span class="paso-n">02 / 07</span><h3>El cuadro en partículas</h3><p class="paso-sub">Muestreo de color</p><p class="paso-d">La primera imagen de cada visual es el cuadro hecho partículas. Mediante muestreo de color en Cinema 4D, cada partícula hereda el color exacto del punto de la pintura que le corresponde. Es el cuadro, pero vivo, suspendido en el aire.</p><p class="paso-w">El cuadro no desaparece: se convierte en el mismo cuadro en otro estado de la materia.</p></div>
+      <div class="paso" data-stage="2"><span class="paso-n">03 / 07</span><h3>Colores adaptativos</h3><p class="paso-sub">La paleta sale de la obra</p><p class="paso-d">Los tonos predominantes de cada cuadro se convierten en la capa variable de la identidad. Así la marca se integra en cada pieza sin alterar su estructura.</p><p class="paso-w"><span data-w="olas">Olas · #E4F3FC · #61A6D1 · #0D275E</span><span data-w="campo">Campo · #B0CD87 · #69AF63 · #276233</span></p></div>
+      <div class="paso" data-stage="3"><span class="paso-n">04 / 07</span><h3>Composición musical</h3><p class="paso-sub">Logic Pro X</p><p class="paso-d">La música no es un acompañamiento genérico: es una traducción emocional del cuadro. Cada decisión, el instrumento, el ritmo, el espacio y el silencio, tiene un correlato en la obra. Se compone a la vez que el visual, para que imagen y sonido lleguen a la misma atmósfera.</p><p class="paso-w"><span data-w="olas">Olas parte de grabaciones reales de océano con el volumen automatizado: sube cuando llega una ola y baja entre ola y ola. Encima, un contrabajo grave inspirado en la banda sonora de RIME, pads de ataque lento y una reverb muy amplia.</span><span data-w="campo">Campo gira en torno a un piano eléctrico Rhodes fragmentado con Beat Breaker, como un recuerdo que se repite antes de completarse, un piano de cola por debajo y una guitarra con delay que flota.</span></p></div>
+      <div class="paso" data-stage="4"><span class="paso-n">05 / 07</span><h3>Visual 3D</h3><p class="paso-sub">Cinema 4D · Houdini · Redshift</p><p class="paso-d">Los visuales se hacen a mano, a partir de lo que la artista quiere que exprese su cuadro. No ilustran la obra: trasladan su atmósfera, su paleta y su relato a un formato audiovisual.</p><p class="paso-w"><span data-w="olas">En Olas las partículas reciben físicas de líquido y se integran con un oleaje simulado en Houdini. Un material TriPlanar proyecta el cuadro sobre el agua, y seis cámaras con trayectorias editadas a mano recorren el mar. <a class="pc-link" href="#obra/olas" onclick="openDet('olas');return false;">Ver el visual de Olas ↗</a></span><span data-w="campo">En Campo las partículas se transforman en tallos con el sistema de Pelo de Cinema 4D, movidos por Turbulencia y Viento. La figura se aisló del propio cuadro para reconstruirla en 3D, y diez cámaras lentas hacen que el plano parezca recordado en lugar de visto. <a class="pc-link" href="#obra/campo" onclick="openDet('campo');return false;">Ver el visual de Campo ↗</a></span></p></div>
+      <div class="paso" data-stage="5"><span class="paso-n">06 / 07</span><h3>Plataforma y Lab</h3><p class="paso-sub">La experiencia digital</p><p class="paso-d">Todo converge en simbiosis.es: cada obra tiene su página, su música y su visual. En el Lab la pintura se convierte en una nube de partículas navegable que reacciona a la música en tiempo real, con Three.js y Web Audio API.</p><p class="paso-w"><span data-w="olas"><a class="pc-link" href="lab/olas/">Entrar al Lab de Olas ↗</a></span><span data-w="campo"><a class="pc-link" href="lab/campo/">Entrar al Lab de Campo ↗</a></span></p></div>
+      <div class="paso" data-stage="6"><span class="paso-n">07 / 07</span><h3>Kit físico</h3><p class="paso-sub">Edición limitada</p><p class="paso-d">La colaboración se convierte en un objeto que se puede tener: el cuadro original firmado y numerado, un vinilo de 7" con la composición, un CD con fanzine tríptico y una tarjeta con los archivos digitales en alta calidad.</p><p class="paso-w">El kit es único y se ofrece en subasta temporizada.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LAB ══ -->
+<div class="pg ink-page" id="pg-lab">
+  <section class="lab-page">
+    <div class="sec-head sec-head-inv"><span class="lab-inv">006 · SIMBIOSIS Lab</span><span class="lab-inv">Elige un cuadro y entra</span></div>
+    <div class="lab-page-head">
+      <div>
+        <h1 class="lab-page-tit">Entra en el cuadro.</h1>
+        <p class="tb-inv lab-page-txt">Cada pintura se convierte en un campo de partículas que hereda el color exacto de cada punto del lienzo y reacciona a su música en tiempo real. Funciona en el navegador, sin instalar nada.</p>
+      </div>
+      <ul class="lab-howto">
+        <li><span>01</span>Elige una obra o sube tu imagen</li>
+        <li><span>02</span>Pulsa entrar y dale al play</li>
+        <li><span>03</span>Arrastra para orbitar, rueda para acercarte</li>
+        <li><span>04</span>Cambia entre Pintura y Ecosistema</li>
+      </ul>
+    </div>
+    <div class="labcards labcards-lg" data-labcards="olas,campo,imagen"></div>
+    <p class="lab-page-note">Mejor con auriculares · ordenador o móvil reciente</p>
+  </section>
+</div>
+
+<!-- ══ JOIN ══ -->
+<div class="pg" id="pg-join">
+  <div class="sec-head rv"><span class="lab">007 · Participa</span></div>
+  <div class="join-g">
+    <div class="jl rv">
+      <h2 class="td" style="margin-bottom:20px;">¿Tienes una obra?</h2>
+      <p class="tb">Si eres pintor emergente y quieres explorar cómo presentar tu trabajo desde el diseño, el sonido y lo digital, escríbenos.</p>
+      <p class="tb">No necesitas tener nada preparado. Solo una obra y ganas de explorar qué puede ocurrir cuando el diseño la acompaña.</p>
+      <p class="tb" style="margin-top:24px;"><a class="btn" href="mailto:hola@simbiosis.studio">hola@simbiosis.studio</a></p>
+    </div>
+    <div class="jr rv d1" id="jr">
+      <form onsubmit="submitForm(event)">
+        <div class="jf"><label>Nombre</label><input type="text" placeholder="Tu nombre completo" required></div>
+        <div class="jf"><label>Email</label><input type="email" placeholder="tu@email.com" required></div>
+        <div class="jf"><label>Portfolio o web</label><input type="url" placeholder="https://..."></div>
+        <div class="jf"><label>Cuéntanos sobre tu obra</label><textarea rows="4" placeholder="Qué quieres transmitir, qué sensación te provoca..."></textarea></div>
+        <div class="jf"><label>Mensaje</label><textarea rows="3" placeholder="Cualquier cosa que quieras añadir..."></textarea></div>
+        <div style="margin-top:24px;"><button type="submit" class="bfill" style="font-family:var(--f);cursor:default;">Enviar<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Queue modal -->
+<div id="qmodal">
+  <div class="qm">
+    <button class="qm-x" onclick="closeQ()">Cerrar ✕</button>
+    <div class="qm-n" id="qpos">—</div>
+    <p class="qm-sub">Tu posición en la cola</p>
+    <p class="tb" style="margin-bottom:18px;">Déjanos tu email para reservar tu lugar. Te avisamos cuando el pack esté listo.</p>
+    <form class="qf" onsubmit="submitQ(event)">
+      <div class="qfr"><label>Nombre</label><input id="qn" type="text" placeholder="Tu nombre" required></div>
+      <div class="qfr" style="border-bottom:1px solid var(--lk);"><label>Email</label><input id="qe" type="email" placeholder="tu@email.com" required></div>
+      <div style="padding-top:18px;display:flex;gap:12px;align-items:center;">
+        <button type="submit" class="bfill" style="font-family:var(--f);cursor:default;">Reservar mi lugar<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M7 1L11 4L7 7M11 4H1" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg></button>
+        <span id="qok" style="font-size:11px;color:var(--g2);display:none;">Reserva confirmada ✓</span>
+      </div>
+    </form>
+    <p class="ts" style="margin-top:14px;">La reserva no implica ningún compromiso de pago hasta que el pack esté finalizado.</p>
+  </div>
+</div>
+
+<!-- Scripts: el orden importa (primero los datos, luego la navegación) -->
+<script src="js/data.js"></script>
+<script src="js/router.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/cursor.js"></script>
+<script src="js/home.js"></script>
+<script src="js/detail.js"></script>
+<script src="js/pm-paintings.js"></script>
+<script src="js/pmotion.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/forms.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/intro.js"></script>
+</body>
+</html>

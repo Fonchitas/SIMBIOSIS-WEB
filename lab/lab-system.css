@@ -1,0 +1,127 @@
+/* ═══════════════════════════════════════════
+   SIMBIOSIS · Capa de sistema para los tres Labs
+   Se carga después del style.css de cada Lab y aplica
+   las reglas de la web: ABC Diatype para textos,
+   Diatype Mono para controles y etiquetas, esquinas
+   rectas, líneas finas, sin brillos ni puntos que laten.
+═══════════════════════════════════════════ */
+@font-face{font-family:'Dm';src:url('../../assets/fonts/diatype-mono-regular.otf') format('opentype');font-weight:400;font-display:swap;}
+@font-face{font-family:'Dm';src:url('../../assets/fonts/diatype-mono-medium.otf') format('opentype');font-weight:500;font-display:swap;}
+@font-face{font-family:'Dt';src:url('../../assets/fonts/diatype-regular.otf') format('opentype');font-weight:400;font-display:swap;}
+@font-face{font-family:'Dt';src:url('../../assets/fonts/diatype-medium.otf') format('opentype');font-weight:500;font-display:swap;}
+
+:root{
+  --font:'Dt',Helvetica,Arial,sans-serif;
+  --fm:'Dm',ui-monospace,monospace;
+  --k:#050505; --w:#F5F2EE;
+  --panel:rgba(5,5,5,.86);
+  --line:rgba(245,242,238,.14);
+}
+body.canvas-mode{ --panel:rgba(245,242,238,.9); --line:rgba(5,5,5,.14); }
+
+html,body{font-family:var(--font) !important;}
+
+/* ── Todo lo que es control o etiqueta va en mono ── */
+.brand-eyebrow,.brand-sub,.enter-btn,.enter-hint,.hud-sub,.slider-label,
+.mode-btn,#mode-indicator,.audio-track-name,.tempo-label,#tempo-display,
+.legend-item,.hint-bar,#music-hint,#snapshot-btn,#canvas-mode-btn,.lab-back,
+.ue,.uzl,.ubtn,.ltxt,.hint,.hbtn-sm,.cl,.cta-btn,.cta-pre,.brand span,.file-warning{
+  font-family:var(--fm) !important;
+  font-style:normal !important;
+  font-weight:400 !important;
+}
+
+/* ── Intro ── */
+.brand-eyebrow{font-size:.6rem !important;letter-spacing:.18em !important;color:rgba(245,242,238,.45) !important;opacity:1 !important;}
+.brand-sub{font-size:.6rem !important;letter-spacing:.16em !important;color:rgba(245,242,238,.45) !important;opacity:1 !important;}
+#preview-img{border-radius:0 !important;border:1px solid var(--line) !important;opacity:1 !important;}
+.enter-btn{
+  background:var(--w) !important;color:var(--k) !important;border:1px solid var(--w) !important;
+  border-radius:0 !important;font-size:.62rem !important;letter-spacing:.16em !important;
+  padding:1.05em 2.6em !important;transition:opacity .2s !important;
+}
+.enter-btn:hover{opacity:.85;background:var(--w) !important;color:var(--k) !important;}
+.enter-hint{font-size:.66rem !important;letter-spacing:.04em !important;line-height:1.9 !important;color:rgba(245,242,238,.55) !important;}
+
+/* ── Paneles: rectos, línea fina, sin desenfoque ── */
+.hud-tr,.hud-audio,#snapshot-btn,#canvas-mode-btn,#ctrl,.hbtn-sm{
+  border-radius:0 !important;
+  background:var(--panel) !important;
+  border:1px solid var(--line) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:none !important;
+}
+.mode-toggle,.audio-bar{border-radius:0 !important;border-color:var(--line) !important;}
+.tempo-section,.audio-viz,.audio-play-btn{border-color:var(--line) !important;}
+.mode-btn + .mode-btn{border-left-color:var(--line) !important;}
+
+/* Etiquetas en mayúsculas, como los localizadores de la web */
+.slider-label,.tempo-label,.legend-item,.hint-bar,#mode-indicator,.audio-track-name,.hud-sub{
+  text-transform:uppercase !important;letter-spacing:.12em !important;
+}
+.slider-label{font-size:.52rem !important;color:rgba(245,242,238,.5) !important;}
+.hud-sub{font-size:.52rem !important;color:rgba(245,242,238,.5) !important;margin-top:.35rem;}
+.audio-track-name{font-size:.54rem !important;color:rgba(245,242,238,.6) !important;}
+.tempo-label,#tempo-display{font-size:.5rem !important;}
+.hint-bar{font-size:.5rem !important;color:rgba(245,242,238,.28) !important;}
+.legend-item{font-size:.5rem !important;color:rgba(245,242,238,.45) !important;}
+body.canvas-mode .slider-label,body.canvas-mode .hud-sub,body.canvas-mode .audio-track-name,
+body.canvas-mode .legend-item{color:rgba(5,5,5,.55) !important;}
+body.canvas-mode .hint-bar{color:rgba(5,5,5,.3) !important;}
+
+/* Selector Pintura / Ecosistema: el activo en blanco, como un botón de la web */
+.mode-btn{font-size:.54rem !important;letter-spacing:.14em !important;padding:.62em 1.4em !important;}
+.mode-btn.active{background:var(--w) !important;color:var(--k) !important;}
+body.canvas-mode .mode-btn.active{background:var(--k) !important;color:var(--w) !important;}
+
+/* Botones Lienzo y Captura */
+#snapshot-btn,#canvas-mode-btn{font-size:.52rem !important;letter-spacing:.14em !important;color:rgba(245,242,238,.65) !important;}
+#snapshot-btn:hover,#canvas-mode-btn:hover{color:var(--w) !important;border-color:rgba(245,242,238,.45) !important;}
+#canvas-mode-btn.active,body.canvas-mode #canvas-mode-btn{color:var(--k) !important;background:var(--w) !important;border-color:var(--w) !important;}
+body.canvas-mode #canvas-mode-btn{color:var(--w) !important;background:var(--k) !important;border-color:var(--k) !important;}
+body.canvas-mode #snapshot-btn{color:rgba(5,5,5,.65) !important;}
+
+/* Deslizadores: línea fina y nodo redondo sin brillo */
+input[type=range]{height:1px !important;background:var(--line) !important;}
+input[type=range]::-webkit-slider-thumb{width:8px !important;height:8px !important;border-radius:50%;background:var(--accent,#F5F2EE) !important;box-shadow:none !important;}
+input[type=range]::-moz-range-thumb{width:8px;height:8px;border:none;border-radius:50%;background:var(--accent,#F5F2EE);}
+
+/* Play / pausa con iconos dibujados, no con caracteres */
+.audio-play-btn svg{display:block;width:11px;height:11px;fill:currentColor;}
+
+/* Sin puntos que laten ni contadores técnicos */
+#mode-dot{display:none !important;}
+#stats{display:none !important;}
+.legend-dot{box-shadow:none !important;}
+
+/* ── Volver a la web ── */
+.lab-back{
+  border-radius:0 !important;background:var(--panel) !important;border:1px solid var(--line) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  font-size:.52rem !important;letter-spacing:.16em !important;color:rgba(245,242,238,.7) !important;
+}
+.lab-back:hover{color:var(--w) !important;border-color:rgba(245,242,238,.45) !important;}
+body.canvas-mode .lab-back{color:rgba(5,5,5,.7) !important;}
+.file-warning{border-radius:0 !important;font-size:.6rem !important;letter-spacing:.06em;}
+
+/* ── Lab de imagen libre ── */
+.ut{font-family:var(--font) !important;}
+.ue,.uzl,.ltxt,.hint,.cl{letter-spacing:.16em !important;}
+.ue{font-size:.6rem !important;color:rgba(245,242,238,.4) !important;}
+.uzl{font-size:.56rem !important;}
+.ubtn{font-size:.56rem !important;letter-spacing:.16em !important;background:var(--w) !important;color:var(--k) !important;border-color:var(--w) !important;}
+.ubtn:hover{opacity:.85;}
+.cl{font-size:.5rem !important;color:rgba(245,242,238,.45) !important;}
+.hbtn-sm,.cta-btn{font-size:.54rem !important;letter-spacing:.14em !important;}
+.brand{font-family:var(--font) !important;}
+
+/* Campo abre sobre fondo claro: la intro invierte los colores */
+.light-intro .brand-eyebrow,.light-intro .brand-sub{color:rgba(5,5,5,.5) !important;}
+.light-intro .enter-hint{color:rgba(5,5,5,.6) !important;}
+.light-intro .enter-btn,.light-intro .enter-btn:hover{background:var(--k) !important;color:var(--w) !important;border-color:var(--k) !important;}
+
+/* En móvil, «Volver» va debajo del logo para no taparlo */
+@media(max-width:640px){
+  .lab-back{left:1.1rem;top:3.4rem;transform:none;font-size:.46rem !important;padding:.5em .9em;}
+  #intro ~ .lab-back,.lab-back{z-index:60;}
+}

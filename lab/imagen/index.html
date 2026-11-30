@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SIMBIOSIS Lab</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../lab-system.css">
+</head>
+<body>
+<a class="lab-back" href="../../#lab">← Volver a SIMBIOSIS</a>
+
+<!-- Upload -->
+<div id="upload-screen">
+  <p class="ue">SIMBIOSIS Lab · Imagen libre</p>
+  <h1 class="ut">Sube cualquier imagen.<br>Entra en su universo.</h1>
+  <p class="usub">Cada imagen contiene un mundo de partículas esperando. Arrástrala aquí para descubrirlo.</p>
+  <div class="uzone" id="uzone">
+    <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+      <rect x="3.5" y="3.5" width="31" height="31" rx="2" stroke="white" stroke-width="1"/>
+      <circle cx="13" cy="14.5" r="3" stroke="white" stroke-width="1"/>
+      <path d="M3.5 26L12 17.5L18 24L25 17L34.5 27" stroke="white" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+    <span class="uzl">Arrastra aquí</span>
+    <button class="ubtn" id="cbtn">Elegir imagen</button>
+  </div>
+  <input type="file" id="fi" accept="image/*">
+</div>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="ltxt" id="ltxt">Generando partículas…</div>
+  <div class="ltrack"><div class="lfill" id="lfill"></div></div>
+</div>
+
+<!-- Canvas -->
+<div id="three-wrap"></div>
+
+<!-- HUD top -->
+<div id="hud-top">
+  <div class="brand">SIMBIOSIS <span>Lab</span></div>
+  <div style="display:flex;gap:10px;">
+    <button class="hbtn-sm" id="btn-close">← Volver</button>
+    <button class="hbtn-sm" id="btn-reset">↩ Nueva imagen</button>
+  </div>
+</div>
+
+<!-- Controls -->
+<div id="ctrl">
+  <div class="crow"><div class="cl">Tamaño de partícula</div><input type="range" id="s-size" min="0.5" max="5" step="0.1" value="2.2"></div>
+  <div class="crow"><div class="cl">Dispersión</div><input type="range" id="s-disp" min="0" max="2.5" step="0.05" value="0.25"></div>
+  <div class="crow"><div class="cl">Rotación automática</div><input type="range" id="s-rot" min="0" max="2" step="0.05" value="0.18"></div>
+</div>
+
+<!-- HUD bottom -->
+<div id="hud-bot">
+  <div class="hint">Arrastra para orbitar · Scroll para zoom</div>
+  <div class="cta-wrap">
+    <p class="cta-pre">¿Tu obra merece esto?</p>
+    <button class="cta-btn" id="cta-collab">Colabora con SIMBIOSIS →</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
