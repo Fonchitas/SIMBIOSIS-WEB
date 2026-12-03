@@ -5,13 +5,15 @@
 (function initCursor(){
   const cv=document.getElementById('cursor-canvas');
   if(!cv)return;
+  // en pantallas táctiles no hay cursor que seguir: no se dibuja nada
+  if(window.matchMedia&&matchMedia('(hover: none), (pointer: coarse)').matches){cv.remove();return;}
   const ctx=cv.getContext('2d');
   const dpr=window.devicePixelRatio||1;
   let W,H;
   function szC(){W=cv.width=window.innerWidth*dpr;H=cv.height=window.innerHeight*dpr;cv.style.width=window.innerWidth+'px';cv.style.height=window.innerHeight+'px';}
   szC();window.addEventListener('resize',szC,{passive:true});
 
-  let mx=0,my=0,isInk=false,isHover=false;
+  let mx=0,my=0,isInk=false,isHover=false,overDark=false;
   // Particle nodes spawned on click
   const particles=[];
 
@@ -41,7 +43,7 @@
     updateInk();
     ctx.clearRect(0,0,W,H);
     const scale=dpr;
-    const fill=isInk?'#ffffff':'#050505';
+    const fill=(isInk||overDark)?'#ffffff':'#050505';
     const hoverR=isHover?3:5;
 
     // Main cursor dot
@@ -69,6 +71,11 @@
   draw();
 
   // Hover detection
+  // sobre las cajas que se vuelven negras al pasar, el punto se vuelve blanco
+  document.querySelectorAll('.cx-layers a').forEach(el=>{
+    el.addEventListener('mouseenter',()=>overDark=true);
+    el.addEventListener('mouseleave',()=>overDark=false);
+  });
   document.querySelectorAll('a,button,.gcard,.ac-th,.pcard').forEach(el=>{
     el.addEventListener('mouseenter',()=>isHover=true);
     el.addEventListener('mouseleave',()=>isHover=false);

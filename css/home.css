@@ -85,9 +85,12 @@
 .cx-txt .tb+.tb{margin-top:16px;}
 .cx-txt .btn{margin-top:28px;}
 .cx-layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--lk);border-left:1px solid var(--lk);}
-.cx-layers a{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:14px 16px 16px;border-right:1px solid var(--lk);border-bottom:1px solid var(--lk);color:var(--k);text-decoration:none;transition:background .3s,color .3s;}
-.cx-layers a:hover{background:var(--k);color:var(--w);}
-.cx-n{font-family:var(--fm);font-size:9px;letter-spacing:.18em;color:var(--g2);}
+.cx-layers a{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;padding:14px 16px 16px;border-right:1px solid var(--lk);border-bottom:1px solid var(--lk);color:var(--k);text-decoration:none;transition:color .35s cubic-bezier(.2,.7,.2,1);}
+/* el negro sube desde abajo como una sola capa: sin destellos de color */
+.cx-layers a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--k);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.7,.2,1);}
+.cx-layers a:hover::before,.cx-layers a:focus-visible::before{transform:scaleY(1);}
+.cx-layers a:hover,.cx-layers a:focus-visible{color:var(--w);}
+.cx-n{font-family:var(--fm);font-size:9px;letter-spacing:.18em;color:var(--g2);transition:color .35s;}
 .cx-w{font-size:clamp(17px,1.6vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.05;}
 .cx-a{position:absolute;top:12px;right:14px;font-size:12px;opacity:0;transform:translate(-4px,4px);transition:opacity .3s,transform .3s;}
 .cx-layers a:hover .cx-a{opacity:1;transform:none;}

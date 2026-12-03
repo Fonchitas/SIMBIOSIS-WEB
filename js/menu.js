@@ -18,8 +18,8 @@ let mobOpen=false;
         menu.style.transform='none';
       });
       document.body.style.overflow='hidden';
-      bars[0].style.transform='translateY(5px) rotate(45deg)';
-      bars[1].style.transform='translateY(-4px) rotate(-45deg)';
+      bars[0].style.transform='translateY(3.25px) rotate(45deg)';
+      bars[1].style.transform='translateY(-3.25px) rotate(-45deg)';
     }else{
       menu.style.opacity='0';
       menu.style.transform='translateY(-10px)';

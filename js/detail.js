@@ -319,23 +319,31 @@ function initLabInvite(w){
 // ── FORM ──
 
 let packIdx=0;
+function packN(){var w=curDetId&&WD[curDetId];return w&&w.slides?w.slides.length:1;}
 function packGo(i){
-  packIdx=i;
-  document.getElementById('pack-slides').style.transform='translateX('+(-100*i)+'%)';
-  [0,1].forEach(function(j){var d=document.getElementById('pd'+j);if(d)d.classList.toggle('on',j===i);});
-  var cap=document.getElementById('pack-cap');
-  if(cap&&curDetId&&WD[curDetId]&&WD[curDetId].slides){cap.textContent=(WD[curDetId].slides[i]&&WD[curDetId].slides[i].cap)||'';}
+  var n=packN(); packIdx=(i+n)%n;
+  document.getElementById('pack-slides').style.transform='translateX('+(-100*packIdx)+'%)';
+  var w=WD[curDetId], cap=document.getElementById('pack-cap'), cnt=document.getElementById('pack-count');
+  if(cap&&w&&w.slides)cap.textContent=(w.slides[packIdx]&&w.slides[packIdx].cap)||'';
+  if(cnt)cnt.textContent=String(packIdx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
 }
-function packNav(dir){packGo((packIdx+dir+2)%2);}
+function packNav(dir){packGo(packIdx+dir);}
 function packLoad(id){
   var w=WD[id];if(!w||!w.slides)return;
-  packIdx=0;
+  var box=document.getElementById('pack-slides'); box.innerHTML='';
   w.slides.forEach(function(s,i){
-    var img=document.getElementById('pack-img-'+i);
-    if(img){img.src=s.url;img.alt=s.cap||'';}
+    var img=document.createElement('img'); img.src=s.url; img.alt=s.cap||''; if(i)img.loading='lazy'; box.appendChild(img);
   });
-  document.getElementById('pack-slides').style.transform='translateX(0)';
-  [0,1].forEach(function(j){var d=document.getElementById('pd'+j);if(d)d.classList.toggle('on',j===0);});
-  var cap=document.getElementById('pack-cap');
-  if(cap)cap.textContent=w.slides[0]?w.slides[0].cap:'';
+  document.querySelector('.pack-ctl').style.display=w.slides.length>1?'':'none';
+  packGo(0);
+  // fotograma del visual 3D, debajo del vídeo
+  var st=document.getElementById('viz-still');
+  if(st){ if(w.still){st.src=w.still;st.alt='Fotograma del visual de '+w.tit;st.parentNode.style.display='';} else st.parentNode.style.display='none'; }
 }
+// deslizar con el dedo
+(function(){
+  var car=document.getElementById('pack-car'); if(!car)return; var x0=null;
+  car.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  car.addEventListener('touchend',function(e){ if(x0===null)return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40)packNav(dx<0?1:-1); x0=null; });
+})();
+

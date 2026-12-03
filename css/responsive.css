@@ -174,3 +174,40 @@
   .acard:nth-child(3n){border-right:1px solid var(--lk);}
   .acard:nth-child(2n){border-right:none;}
 }
+
+
+/* ═══ Pasada móvil ═══ */
+@media (max-width:700px){
+  /* nav: sin el contador de sección, que en móvil solo estorba */
+  #nnm{display:none;}
+  #mob-btn{width:40px;height:40px;}
+  .hero-bar-r{display:none;}
+
+  /* ficha de la obra: el cuadro grande y el aviso debajo, sin taparlo */
+  .det-img-z{padding:calc(var(--nav) + 16px) 16px 14px;min-height:0;}
+  .dimg-btn{flex-direction:column;gap:12px;height:auto;}
+  .det-img-z img,.det-img-z .dimg-btn img{max-width:100%;max-height:74vh;width:auto;height:auto;}
+  .dimg-hint{position:static;align-self:flex-start;}
+
+  /* visual 3D: a sangre, del mismo ancho que la vista previa del Lab */
+  .viz-wrap,.viz-still img{width:calc(100% + 2*var(--pad));margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));aspect-ratio:16/9;}
+  .viz-still img{max-width:none;}
+
+  /* reproductor */
+  .plyr-info{grid-template-columns:40px 1fr;row-gap:6px;}
+  .plyr-time{grid-column:2;}
+  .psub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* tarjeta "en proceso" de obras: más baja */
+  .gpend-ph-inner{aspect-ratio:16/7;}
+
+  /* Proyecto y Proceso: el texto empieza justo debajo del canvas */
+  .pj-step,.paso{justify-content:flex-start;padding-top:30px;min-height:60vh;}
+  .pj-step:last-child,.paso:last-child{min-height:60vh;}
+
+  /* visor del cuadro */
+  .pv-top{padding:12px 14px;}
+  .pv-tit{max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pv-bar{bottom:max(16px,env(safe-area-inset-bottom));}
+  .pv-bar button,.pv-bar span{padding:12px 14px;}
+}

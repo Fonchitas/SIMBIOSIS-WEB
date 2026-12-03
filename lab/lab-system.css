@@ -125,3 +125,18 @@ body.canvas-mode .lab-back{color:rgba(5,5,5,.7) !important;}
   .lab-back{left:1.1rem;top:3.4rem;transform:none;font-size:.46rem !important;padding:.5em .9em;}
   #intro ~ .lab-back,.lab-back{z-index:60;}
 }
+
+/* ── Móvil: el panel de ajustes se pliega para no tapar el cuadro ── */
+#mode-indicator{display:none!important;}
+#settings-toggle{display:none;}
+@media (max-width:640px){
+  #settings-toggle{display:block;position:fixed;top:3.4rem;right:1.1rem;z-index:30;pointer-events:auto;
+    font-family:'Dm',monospace;font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--text,#F5F2EE);background:rgba(5,5,5,.72);border:1px solid rgba(245,242,238,.25);padding:.7em 1em;border-radius:0;}
+  #settings-toggle.open{background:#F5F2EE;color:#050505;}
+  body.canvas-mode #settings-toggle{background:rgba(245,242,238,.85);color:#050505;border-color:rgba(5,5,5,.2);}
+  body.canvas-mode #settings-toggle.open{background:#050505;color:#F5F2EE;}
+  .hud-tr{display:none!important;top:6rem!important;}
+  .hud-tr.open{display:block!important;}
+  .lab-back{top:3.4rem!important;}
+}

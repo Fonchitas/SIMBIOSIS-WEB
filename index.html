@@ -81,7 +81,7 @@
     <li><a href="#" onclick="gp('join');return false;" data-p="join">Participa</a></li>
   </ul>
   <div style="display:flex;align-items:center;gap:16px;">
-    <a class="nav-lab" href="#lab" onclick="gp('lab');closeMob();return false;" data-p="lab"><svg class="lab-iso" viewBox="0 0 52.29 51.83" aria-hidden="true"><circle cx="10.32" cy="41.51" r="10.32"/><circle cx="42.57" cy="32.48" r="9.72"/><circle cx="17.51" cy="9.15" r="9.15"/></svg>Lab</a>
+    <a class="nav-lab" href="#lab" onclick="gp('lab');closeMob();return false;" data-p="lab">Lab</a>
     <span id="nnm">001</span>
     <button id="mob-btn" aria-label="Menú" style="background:none;border:none;padding:6px;flex-direction:column;gap:5px;align-items:center;justify-content:center;cursor:default;">
       <span class="mob-bar"></span>
@@ -330,7 +330,7 @@
           <div class="plyr-time" id="ptime">0:00 / 0:00</div>
         </div>
       </div>
-      <a class="det-lab-btn" id="det-lab-btn" href="lab/olas/"><svg class="lab-iso" viewBox="0 0 52.29 51.83" aria-hidden="true"><circle cx="10.32" cy="41.51" r="10.32"/><circle cx="42.57" cy="32.48" r="9.72"/><circle cx="17.51" cy="9.15" r="9.15"/></svg><span id="det-lab-txt">Explorar esta obra en el Lab</span><span class="det-lab-arrow">→</span></a>
+      <a class="det-lab-btn" id="det-lab-btn" href="lab/olas/"><span id="det-lab-txt">Explorar esta obra en el Lab</span><span class="det-lab-arrow">→</span></a>
     </div>
   </div>
   <div class="art-block">
@@ -373,6 +373,7 @@
         </video>
         <canvas id="cvdet" style="display:none;"></canvas>
       </div>
+      <figure class="viz-still"><img id="viz-still" src="" alt="" loading="lazy"><figcaption id="viz-still-cap">Fotograma del visual</figcaption></figure>
     </div>
     <!-- Invitación al Lab: justo después del visual -->
   <div class="lab-invite" id="lab-invite">
@@ -430,15 +431,12 @@
       <div class="pk-r rv d2" style="flex-direction:column;gap:0;padding:40px var(--pad);">
         <div style="margin-bottom:28px;">
           <div class="pack-carousel" id="pack-car">
-            <div class="pack-slides" id="pack-slides">
-              <img id="pack-img-0" src="" alt="">
-              <img id="pack-img-1" src="" alt="">
-            </div>
-            <button class="pack-nav prev" onclick="packNav(-1)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M6.5 1.5L3 5l3.5 3.5" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></svg></button>
-            <button class="pack-nav next" onclick="packNav(1)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3.5 1.5L7 5l-3.5 3.5" stroke="#000" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+            <div class="pack-slides" id="pack-slides"></div>
           </div>
-          <div class="pack-dots"><div class="pack-dot on" id="pd0" onclick="packGo(0)"></div><div class="pack-dot" id="pd1" onclick="packGo(1)"></div></div>
-          <div class="pack-caption" id="pack-cap"></div>
+          <div class="pack-bar">
+            <span class="pack-caption" id="pack-cap"></span>
+            <span class="pack-ctl"><button type="button" class="pack-nav" onclick="packNav(-1)" aria-label="Foto anterior">←</button><span class="pack-count" id="pack-count">01 / 01</span><button type="button" class="pack-nav" onclick="packNav(1)" aria-label="Foto siguiente">→</button></span>
+          </div>
         </div>
         <div class="pcard" onclick="openQ()">
           <div class="pcard-top">
@@ -583,7 +581,7 @@
       <ul class="lab-howto">
         <li><span>01</span>Elige una obra o sube tu imagen</li>
         <li><span>02</span>Pulsa entrar y dale al play</li>
-        <li><span>03</span>Arrastra para orbitar, rueda para acercarte</li>
+        <li><span>03</span>Arrastra para orbitar, pellizca o usa la rueda para acercarte</li>
         <li><span>04</span>Cambia entre Pintura y Ecosistema</li>
       </ul>
     </div>

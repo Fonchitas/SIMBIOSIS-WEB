@@ -1,259 +1,261 @@
-// Aviso: el Lab necesita servirse por http (Live Server o GitHub Pages).
-// Abierto con doble clic (file://) el navegador no deja leer los píxeles del cuadro ni analizar el audio.
+// ═══════════════════════════════════════════
+//  SIMBIOSIS Lab · Imagen libre
+// ═══════════════════════════════════════════
+// Una prueba base que funciona con cualquier imagen: cada píxel se convierte en
+// una partícula con su color exacto. La imagen puede ser lienzo plano, relieve
+// (la luz de cada punto lo acerca o lo aleja) o esfera, y las partículas viajan
+// de una forma a otra. Al pasar el cursor o el dedo se apartan como con un
+// pincel y vuelven a su sitio. Abajo aparece su paleta: los colores
+// predominantes, igual que en la identidad adaptativa de SIMBIOSIS.
+// Todo ocurre en el navegador: la imagen no se sube a ningún servidor.
+
 if(location.protocol==='file:'){
   window.addEventListener('DOMContentLoaded',()=>{
     const w=document.createElement('div');w.className='file-warning';
-    w.textContent='Abre el proyecto con Live Server (VS Code) o desde GitHub Pages: con doble clic el Lab no puede leer el cuadro ni la música.';
+    w.textContent='Abre el proyecto con Live Server (VS Code) o desde GitHub Pages: con doble clic el Lab no puede leer la imagen.';
     document.body.appendChild(w);
   });
 }
-// ── Renderer ──
-const wrap = document.getElementById('three-wrap');
-const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false});
+
+const isMobile=/Mobi|Android/i.test(navigator.userAgent)||window.innerWidth<768;
+const MAXP=isMobile?32000:70000;
+
+// ── Escena ──
+const wrap=document.getElementById('three-wrap');
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setClearColor(0x000000,1);
+renderer.setClearColor(0x050505,1);
 wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.01,100);
+const baseZ=()=>{const a=window.innerWidth/window.innerHeight;return a<1?3.6/Math.max(a,.45)*.74:3.1;};
+camera.position.set(0,0,baseZ());
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55,window.innerWidth/window.innerHeight,0.01,500);
-camera.position.set(0,0,3.8);
+// ── Shader ──
+const VS=`
+attribute vec3 aColor;
+attribute vec2 aUV;
+attribute float aLum;
+attribute vec3 aRnd;
+uniform float uTime,uSize,uDPR,uDepth,uDisp,uBrush,uAspect;
+uniform float uWFlat,uWRelief,uWSphere,uFlow;
+uniform vec2 uPtr; uniform float uPtrOn, uScreenAspect;
+varying vec3 vColor; varying float vA;
+void main(){
+  vec2 p=(aUV-.5)*vec2(uAspect,1.)*2.;
+  // tres formas de la misma imagen
+  vec3 flatP=vec3(p,0.);
+  vec3 relief=vec3(p,(aLum-.5)*.9*uDepth);
+  float lon=(aUV.x-.5)*6.2831853, lat=(aUV.y-.5)*3.1415926;
+  vec3 sph=vec3(cos(lat)*sin(lon),sin(lat),cos(lat)*cos(lon))*(1.05+(aLum-.5)*.18*uDepth);
+  vec3 pos=flatP*uWFlat+relief*uWRelief+sph*uWSphere;
+  // en el viaje entre formas cada partícula sale un poco de su camino
+  pos+=(aRnd-.5)*uFlow*.9;
+  // respiración y dispersión
+  float t=uTime;
+  pos+=(aRnd-.5)*uDisp*(.35+.25*sin(t*.8+aRnd.x*6.28));
+  pos.z+=sin(p.x*2.4+t*.6)*cos(p.y*2.1-t*.5)*.03*(1.-uWSphere);
+  vec4 mv=modelViewMatrix*vec4(pos,1.);
+  // pincel: en pantalla, las partículas cercanas al cursor se apartan
+  vec4 cl=projectionMatrix*mv; vec2 ndc=cl.xy/cl.w;
+  vec2 d=(ndc-uPtr)*vec2(uScreenAspect,1.);
+  float dist=length(d);
+  float k=uPtrOn*uBrush*exp(-dist*dist*16.);
+  // empuje suave hacia fuera y hacia delante, como pasar la mano por el lienzo
+  mv.xy+=normalize(d+1e-5)*k*.02*(-mv.z*.35)*(.6+aRnd.x*.8);
+  mv.xy+=vec2(-d.y,d.x)*k*.06;
+  mv.z+=k*(.18+aRnd.y*.3);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(uSize*uDPR*(3.2/-mv.z)*(1.+k*.6),1.,28.);
+  vColor=aColor*(1.+k*.25);
+  vA=1.;
+}`;
+const FS=`
+varying vec3 vColor; varying float vA;
+void main(){
+  vec2 c=gl_PointCoord-.5; float r=length(c)*2.;
+  if(r>1.)discard;
+  float a=1.-smoothstep(.55,1.,r);
+  gl_FragColor=vec4(vColor,a*vA);
+}`;
 
-// ── Params ──
-let pSize=2.2, disp=0.25, rotSpd=0.18;
-document.getElementById('s-size').addEventListener('input',e=>{pSize=+e.target.value;if(pts)pts.material.size=pSize*0.015;});
-document.getElementById('s-disp').addEventListener('input',e=>{disp=+e.target.value;});
-document.getElementById('s-rot').addEventListener('input',e=>{rotSpd=+e.target.value;});
+let pts=null, uni=null, imgAspect=1;
+const state={mode:0,w:[1,0,0],tw:[1,0,0],flow:0,lastSwitch:-9};
+const P={size:1.2,depth:1,disp:.2,brush:1};
 
-// ── Orbit — low sensitivity, smooth inertia ──
-let drag=false, lx=0, ly=0;
-let vx=0, vy=0, rx=0, ry=0;
-let targetZoom=3.8, currentZoom=3.8;
-const DRAG_SENS = 0.0008;  // very low sensitivity
-const DAMP = 0.90;         // high damping — stops quickly
-
-renderer.domElement.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;vx=0;vy=0;});
-window.addEventListener('mouseup',()=>{drag=false;});
-window.addEventListener('mousemove',e=>{
-  if(!drag)return;
-  const dx=e.clientX-lx, dy=e.clientY-ly;
-  // Only accumulate velocity, don't add jitter from tiny movements
-  if(Math.abs(dx)>1||Math.abs(dy)>1){
-    vy+=dx*DRAG_SENS;
-    vx+=dy*DRAG_SENS;
-    lx=e.clientX;ly=e.clientY;
+function build(img){
+  const W0=img.naturalWidth||img.width, H0=img.naturalHeight||img.height;
+  imgAspect=W0/H0;
+  let gW=Math.round(Math.sqrt(MAXP*imgAspect)), gH=Math.round(MAXP/gW);
+  const c=document.createElement('canvas'); c.width=gW; c.height=gH;
+  const g=c.getContext('2d'); g.drawImage(img,0,0,gW,gH);
+  const d=g.getImageData(0,0,gW,gH).data;
+  const N=gW*gH;
+  const pos=new Float32Array(N*3), col=new Float32Array(N*3), uv=new Float32Array(N*2), lum=new Float32Array(N), rnd=new Float32Array(N*3);
+  for(let y=0;y<gH;y++)for(let x=0;x<gW;x++){
+    const i=y*gW+x, o=i*4;
+    const r=d[o]/255,gg=d[o+1]/255,b=d[o+2]/255;
+    col[i*3]=r;col[i*3+1]=gg;col[i*3+2]=b;
+    uv[i*2]=(x+.5)/gW; uv[i*2+1]=1-(y+.5)/gH;
+    lum[i]=.299*r+.587*gg+.114*b;
+    rnd[i*3]=Math.random();rnd[i*3+1]=Math.random();rnd[i*3+2]=Math.random();
   }
-});
-renderer.domElement.addEventListener('wheel',e=>{
-  e.preventDefault();
-  targetZoom=Math.max(1.0,Math.min(9,targetZoom+e.deltaY*0.004));
-},{passive:false});
-
-// Touch
-let t0=null;
-renderer.domElement.addEventListener('touchstart',e=>{
-  if(e.touches.length===1){drag=true;t0={x:e.touches[0].clientX,y:e.touches[0].clientY};vx=0;vy=0;}
-},{passive:true});
-renderer.domElement.addEventListener('touchend',()=>{drag=false;});
-renderer.domElement.addEventListener('touchmove',e=>{
-  if(!drag||!t0||e.touches.length!==1)return;
-  const dx=e.touches[0].clientX-t0.x, dy=e.touches[0].clientY-t0.y;
-  vy+=dx*DRAG_SENS*1.2;
-  vx+=dy*DRAG_SENS*1.2;
-  t0={x:e.touches[0].clientX,y:e.touches[0].clientY};
-},{passive:true});
-
-// ── Particles ──
-let pts=null, basePos=null, offPos=null;
-
-function buildSphere(colors){
-  const N=colors.length;
-  const pos=new Float32Array(N*3);
-  const col=new Float32Array(N*3);
-  const off=new Float32Array(N*3);
-
-  // Fibonacci sphere — most uniform distribution
-  const phi=Math.PI*(3-Math.sqrt(5));
-  for(let i=0;i<N;i++){
-    const y=1-(i/(N-1))*2;
-    const r=Math.sqrt(Math.max(0,1-y*y));
-    const theta=phi*i;
-    pos[i*3]=r*Math.cos(theta);
-    pos[i*3+1]=y;
-    pos[i*3+2]=r*Math.sin(theta);
-    col[i*3]=colors[i].r/255;
-    col[i*3+1]=colors[i].g/255;
-    col[i*3+2]=colors[i].b/255;
-    // Random offset for organic dispersion
-    const ox=(Math.random()-.5), oy=(Math.random()-.5), oz=(Math.random()-.5);
-    const ol=Math.sqrt(ox*ox+oy*oy+oz*oz)||1;
-    off[i*3]=ox/ol; off[i*3+1]=oy/ol; off[i*3+2]=oz/ol;
-  }
-
-  basePos=new Float32Array(pos);
-  offPos=off;
-
   const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos.slice(),3));
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-
-  const mat=new THREE.PointsMaterial({
-    size:pSize*0.015,
-    vertexColors:true,
-    transparent:true,
-    opacity:0.88,
-    sizeAttenuation:true,
-    depthWrite:false,
-    blending:THREE.AdditiveBlending,
-  });
-
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('aUV',new THREE.BufferAttribute(uv,2));
+  geo.setAttribute('aLum',new THREE.BufferAttribute(lum,1));
+  geo.setAttribute('aRnd',new THREE.BufferAttribute(rnd,3));
+  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(),10);
+  // tamaño del punto según la densidad, para que la imagen quede cubierta
+  const sizeK=Math.sqrt(70000/N)*(isMobile?1.15:1);
+  uni={uTime:{value:0},uSize:{value:P.size*sizeK*2.3},uDPR:{value:Math.min(devicePixelRatio,2)},uDepth:{value:P.depth},uDisp:{value:P.disp},
+    uBrush:{value:P.brush},uAspect:{value:Math.min(imgAspect,1.9)},uWFlat:{value:1},uWRelief:{value:0},uWSphere:{value:0},uFlow:{value:0},
+    uPtr:{value:new THREE.Vector2(9,9)},uPtrOn:{value:0},uScreenAspect:{value:innerWidth/innerHeight}};
+  uni._sizeK=sizeK;
+  const mat=new THREE.ShaderMaterial({uniforms:uni,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false});
   if(pts){scene.remove(pts);pts.geometry.dispose();pts.material.dispose();}
-  pts=new THREE.Points(geo,mat);
-  scene.add(pts);
+  pts=new THREE.Points(geo,mat); scene.add(pts);
+  palette(d,gW,gH);
 }
 
-// ── Color extraction — higher density ──
-function extractColors(img){
-  const MAX=400;
-  const c=document.createElement('canvas');
-  const scale=Math.min(MAX/img.width,MAX/img.height);
-  c.width=Math.round(img.width*scale);
-  c.height=Math.round(img.height*scale);
-  const ctx=c.getContext('2d');
-  ctx.drawImage(img,0,0,c.width,c.height);
-  const d=ctx.getImageData(0,0,c.width,c.height).data;
-  const colors=[];
-  // Sample every pixel but skip pure transparent
-  for(let i=0;i<d.length;i+=4){
-    if(d[i+3]<30)continue;
-    // Include almost all pixels — let the image speak
-    const bright=d[i]+d[i+1]+d[i+2];
-    if(bright<6)continue;
-    colors.push({r:d[i],g:d[i+1],b:d[i+2]});
+// ── Paleta: k-means rápido sobre una muestra de la imagen ──
+function palette(d,gW,gH){
+  const S=[]; const step=Math.max(1,Math.floor(gW*gH/3000));
+  for(let i=0;i<gW*gH;i+=step)S.push([d[i*4],d[i*4+1],d[i*4+2]]);
+  const K=5; let C=[]; for(let k=0;k<K;k++)C.push(S[Math.floor((k+.5)/K*S.length)].slice());
+  let cnt=new Array(K).fill(0);
+  for(let it=0;it<8;it++){
+    const sum=C.map(()=>[0,0,0]); cnt=new Array(K).fill(0);
+    S.forEach(p=>{let bi=0,bd=1e9;C.forEach((c,k)=>{const dd=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(dd<bd){bd=dd;bi=k;}});sum[bi][0]+=p[0];sum[bi][1]+=p[1];sum[bi][2]+=p[2];cnt[bi]++;});
+    C=C.map((c,k)=>cnt[k]?[sum[k][0]/cnt[k],sum[k][1]/cnt[k],sum[k][2]/cnt[k]]:c);
   }
-  // Cap at 40k particles for performance
-  if(colors.length>40000){
-    const step=Math.ceil(colors.length/40000);
-    return colors.filter((_,i)=>i%step===0);
-  }
-  return colors;
+  const order=C.map((c,k)=>({c,n:cnt[k]})).sort((a,b)=>b.n-a.n);
+  const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+  document.getElementById('pal-sw').innerHTML=order.map(o=>`<span class="sw"><i style="background:${hex(o.c)}"></i><b>${hex(o.c)}</b></span>`).join('');
 }
 
-// ── File load ──
-const fi=document.getElementById('fi');
-const uzone=document.getElementById('uzone');
+// ── Formas ──
+document.querySelectorAll('.modes .mode-btn').forEach(b=>b.addEventListener('click',()=>{
+  const m=+b.dataset.mode; if(m===state.mode)return;
+  state.mode=m; state.tw=[m===0?1:0,m===1?1:0,m===2?1:0]; state.lastSwitch=clock;
+  document.querySelectorAll('.modes .mode-btn').forEach(x=>x.classList.toggle('active',x===b));
+  if(m===2){ry=0;}
+}));
+
+// ── Ajustes ──
+const bindR=(id,key,uk,k)=>document.getElementById(id).addEventListener('input',e=>{P[key]=+e.target.value;if(uni)uni[uk].value=P[key]*(k?uni._sizeK*2.3:1);});
+bindR('s-size','size','uSize',true); bindR('s-depth','depth','uDepth'); bindR('s-disp','disp','uDisp'); bindR('s-brush','brush','uBrush');
+document.getElementById('btn-set').addEventListener('click',e=>{const c=document.getElementById('ctrl');c.classList.toggle('open');e.currentTarget.classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',c.classList.contains('open'));});
+
+// ── Cámara: arrastrar para girar con inercia, rueda o pellizco para acercar ──
+let drag=false,lx=0,ly=0,vx=0,vy=0,rx=0,ry=0,zoom=1,tzoom=1,pinch=null;
+const el=renderer.domElement;
+const ptr=new THREE.Vector2(9,9); let ptrOn=0, ptrTarget=0;
+function setPtr(x,y){ptr.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);}
+el.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;vx=vy=0;el.setPointerCapture(e.pointerId);if(e.pointerType!=='mouse'){setPtr(e.clientX,e.clientY);ptrTarget=1;}});
+el.addEventListener('pointermove',e=>{
+  setPtr(e.clientX,e.clientY); ptrTarget=1;
+  if(!drag||pinch)return;
+  const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX;ly=e.clientY;
+  vy+=dx*.0016; vx+=dy*.0016;
+});
+const endP=e=>{drag=false;if(e.pointerType!=='mouse')ptrTarget=0;};
+el.addEventListener('pointerup',endP); el.addEventListener('pointercancel',endP);
+el.addEventListener('pointerleave',()=>{ptrTarget=0;});
+el.addEventListener('wheel',e=>{e.preventDefault();tzoom=Math.max(.45,Math.min(2.6,tzoom*Math.exp(e.deltaY*.0012)));},{passive:false});
+el.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
+el.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tzoom=Math.max(.45,Math.min(2.6,tzoom*pinch/d));pinch=d;}},{passive:true});
+el.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null;},{passive:true});
+
+// ── Carga ──
+const fi=document.getElementById('fi'), uzone=document.getElementById('uzone');
 document.getElementById('cbtn').addEventListener('click',e=>{e.stopPropagation();fi.click();});
 uzone.addEventListener('click',()=>fi.click());
-fi.addEventListener('change',e=>e.target.files[0]&&loadImg(e.target.files[0]));
+uzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}});
+fi.addEventListener('change',e=>e.target.files[0]&&readFile(e.target.files[0]));
 uzone.addEventListener('dragover',e=>{e.preventDefault();uzone.classList.add('over');});
 uzone.addEventListener('dragleave',()=>uzone.classList.remove('over'));
-uzone.addEventListener('drop',e=>{e.preventDefault();uzone.classList.remove('over');e.dataTransfer.files[0]&&loadImg(e.dataTransfer.files[0]);});
+uzone.addEventListener('drop',e=>{e.preventDefault();uzone.classList.remove('over');const f=e.dataTransfer.files[0];f&&readFile(f);});
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>loadSrc(b.dataset.sample)));
 
-function setProgress(pct,txt){
-  document.getElementById('lfill').style.width=pct+'%';
-  if(txt)document.getElementById('ltxt').textContent=txt;
+function prog(p,t){document.getElementById('lfill').style.width=p+'%';if(t)document.getElementById('ltxt').textContent=t;}
+function readFile(f){
+  if(!/^image\//.test(f.type)){alert('Ese archivo no es una imagen.');return;}
+  const r=new FileReader(); r.onload=e=>loadSrc(e.target.result); r.readAsDataURL(f);
 }
-
-function loadImg(file){
-  const load=document.getElementById('loading');
-  load.classList.add('vis');
-  setProgress(20,'Leyendo imagen…');
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      setProgress(55,'Extrayendo colores…');
+function loadSrc(src){
+  const L=document.getElementById('loading'); L.classList.add('vis'); prog(25,'Leyendo la imagen');
+  const img=new Image();
+  img.onload=()=>{
+    prog(60,'Cada píxel, una partícula');
+    setTimeout(()=>{
+      try{ build(img); }catch(err){ L.classList.remove('vis'); alert('No se ha podido leer esa imagen. Prueba con otra.'); return; }
+      prog(100,'');
+      // entra desde la dispersión, como si la imagen se formara
+      state.mode=0; state.w=[1,0,0]; state.tw=[1,0,0]; state.flow=1.6; state.lastSwitch=clock;
+      document.querySelectorAll('.modes .mode-btn').forEach(x=>x.classList.toggle('active',x.dataset.mode==='0'));
+      rx=ry=vx=vy=0; tzoom=zoom=1;
       setTimeout(()=>{
-        const colors=extractColors(img);
-        setProgress(80,'Construyendo esfera…');
-        setTimeout(()=>{
-          buildSphere(colors);
-          setProgress(100,'');
-          setTimeout(()=>{
-            load.classList.remove('vis');
-            document.getElementById('upload-screen').classList.add('out');
-            ['hud-top','hud-bot','ctrl'].forEach(id=>document.getElementById(id).classList.add('vis'));
-            // Reset camera
-            rx=0;ry=0;vx=0;vy=0;
-            targetZoom=3.8;currentZoom=3.8;
-            camera.position.set(0,0,3.8);
-          },300);
-        },120);
-      },60);
-    };
-    img.src=e.target.result;
+        L.classList.remove('vis');
+        document.getElementById('upload-screen').classList.add('out');
+        ['hud-top','hud-bot','hint'].forEach(id=>document.getElementById(id).classList.add('vis'));
+        clearTimeout(window._hintT); window._hintT=setTimeout(()=>document.getElementById('hint').classList.remove('vis'),6000);
+      },250);
+    },80);
   };
-  reader.readAsDataURL(file);
+  img.onerror=()=>{L.classList.remove('vis');alert('No se ha podido abrir esa imagen.');};
+  img.src=src;
 }
-
-document.getElementById('btn-close').addEventListener('click',()=>{
-  try{
-    location.href='../../#lab';
-  }catch(e){}
-});
 document.getElementById('btn-reset').addEventListener('click',()=>{
   document.getElementById('upload-screen').classList.remove('out');
-  ['hud-top','hud-bot','ctrl'].forEach(id=>document.getElementById(id).classList.remove('vis'));
+  ['hud-top','hud-bot','hint'].forEach(id=>document.getElementById(id).classList.remove('vis'));
+  document.getElementById('ctrl').classList.remove('open');
   fi.value='';
-  rx=0;ry=0;vx=0;vy=0;
+});
+document.getElementById('btn-shot').addEventListener('click',()=>{
+  renderer.render(scene,camera);
+  const a=document.createElement('a'); a.download='simbiosis-lab-'+Date.now()+'.png'; a.href=renderer.domElement.toDataURL('image/png'); a.click();
 });
 
-// CTA — navigate to participa in parent window or open simbiosis
-document.getElementById('cta-collab').addEventListener('click',()=>{
-  // postMessage to parent (inline iframe) or fallback
-  try{
-    location.href='../../#participa';
-  }catch(e){location.href='../../#participa';}
-});
-
-// ── Animate ──
-let time=0;
-function animate(){
+// ── Bucle ──
+let clock=0, last=performance.now();
+function animate(now){
   requestAnimationFrame(animate);
-  time+=0.006;
-
-  // Smooth zoom
-  currentZoom+=(targetZoom-currentZoom)*0.06;
-  camera.position.z=currentZoom;
-
-  // Orbit inertia
-  if(!drag){
-    vx*=DAMP;
-    vy*=DAMP;
-    // Auto-rotate only when nearly stopped
-    const speed=Math.abs(vx)+Math.abs(vy);
-    if(speed<0.0005){
-      ry+=rotSpd*0.002;
-    }
+  const dt=Math.min(.05,(now-last)/1000); last=now; clock+=dt;
+  if(uni){
+    uni.uTime.value=clock;
+    // pesos de cada forma: viaje suave
+    const k=1-Math.exp(-dt*2.2);
+    for(let i=0;i<3;i++)state.w[i]+=(state.tw[i]-state.w[i])*k;
+    const sw=state.w[0]+state.w[1]+state.w[2];
+    uni.uWFlat.value=state.w[0]/sw; uni.uWRelief.value=state.w[1]/sw; uni.uWSphere.value=state.w[2]/sw;
+    // al cambiar de forma las partículas se abren y vuelven
+    const since=clock-state.lastSwitch;
+    const bump=Math.sin(Math.min(1,since/1.4)*Math.PI)*.55;
+    state.flow*=Math.exp(-dt*1.6);
+    uni.uFlow.value=Math.max(bump,state.flow);
+    ptrOn+=(ptrTarget-ptrOn)*(1-Math.exp(-dt*6));
+    uni.uPtr.value.copy(ptr); uni.uPtrOn.value=ptrOn;
   }
-  rx+=vx;
-  ry+=vy;
-  rx=Math.max(-Math.PI*.48,Math.min(Math.PI*.48,rx));
-
+  zoom+=(tzoom-zoom)*(1-Math.exp(-dt*5));
+  camera.position.z=baseZ()*zoom;
+  if(!drag){vx*=.92;vy*=.92;}
+  rx+=vx; ry+=vy;
+  rx=Math.max(-1.2,Math.min(1.2,rx));
   if(pts){
-    pts.rotation.x=rx;
-    pts.rotation.y=ry;
-
-    // Organic breathing dispersion
-    if(disp>0.01&&basePos&&offPos){
-      const pa=pts.geometry.attributes.position.array;
-      const N=pa.length/3;
-      for(let i=0;i<N;i++){
-        const wave=Math.sin(time*1.1+i*0.007)*disp*0.18+disp*0.08;
-        pa[i*3]  =basePos[i*3]  +offPos[i*3]  *wave;
-        pa[i*3+1]=basePos[i*3+1]+offPos[i*3+1]*wave;
-        pa[i*3+2]=basePos[i*3+2]+offPos[i*3+2]*wave;
-      }
-      pts.geometry.attributes.position.needsUpdate=true;
-    }
+    const sphere=state.mode===2;
+    // la esfera gira sola; el lienzo y el relieve solo se mecen un poco
+    if(!drag&&Math.abs(vy)<.0005){ if(sphere)ry+=dt*.12; else { ry+=(Math.sin(clock*.25)*.18-ry)*dt*.6; rx+=(Math.sin(clock*.2)*.08-rx)*dt*.6; } }
+    pts.rotation.set(rx,ry,0);
   }
-
   renderer.render(scene,camera);
 }
-animate();
+requestAnimationFrame(animate);
 
-window.addEventListener('resize',()=>{
-  camera.aspect=window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  if(uni)uni.uScreenAspect.value=innerWidth/innerHeight;
 });

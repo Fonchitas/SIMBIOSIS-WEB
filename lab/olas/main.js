@@ -143,7 +143,9 @@ camera.lookAt(0, 2, 0);
 //  ORBIT CONTROLS
 // ═══════════════════════════════════════════════════════════════
 const orbitControls = (() => {
-  let drag=false,lx=0,ly=0,phi=1.52,theta=0.0,radius=76,tPhi=1.52,tTheta=0.0,tRadius=76;
+  // en pantallas verticales la cámara empieza más lejos para que se vea el cuadro entero
+  const R0=76/Math.min(1,(window.innerWidth/window.innerHeight)*1.4);
+  let drag=false,lx=0,ly=0,phi=1.52,theta=0.0,radius=R0,tPhi=1.52,tTheta=0.0,tRadius=R0;
   const el = renderer.domElement;
   el.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
   window.addEventListener('mouseup',()=>{drag=false;});
@@ -181,10 +183,15 @@ const orbitControls = (() => {
   };
 })();
 
-window.addEventListener('mousemove',e=>{
+// el cursor aparta las partículas solo con ratón; en pantallas táctiles y antes
+// de mover el ratón se queda lejos, para que no abra un hueco en el centro
+state.mouseWorld.set(9999,9999,0);
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
   state.mouse.set((e.clientX/window.innerWidth)*2-1,-(e.clientY/window.innerHeight)*2+1);
   state.mouseWorld.set(state.mouse.x*55,state.mouse.y*40,0);
 });
+document.addEventListener('mouseleave',()=>state.mouseWorld.set(9999,9999,0));
 
 // ═══════════════════════════════════════════════════════════════
 //  AUDIO ENGINE — multi-band, tuned to spectrogram
@@ -340,6 +347,7 @@ uniform float uSize;
 uniform float uDepth;
 uniform vec3  uMouse;
 uniform float uDPR;
+uniform float uSizeK; // en móvil hay menos partículas: cada una un poco más grande
 uniform float uTempo;
 
 uniform float uSubBass;
@@ -605,7 +613,7 @@ void main(){
   // In painting mode: size breathes gently with audio (not too big — image legibility)
   float paintSizeBoost = 1.0 + uPaintReact * 0.35 * iT + uKick * 0.25 * iT * nc;
   float ecoSizeBoost   = 1.0 + uBass * 0.5 * eT + uSpike * 0.45 * nc + uKick * 0.55 * nc * eT;
-  float sz = uSize * uDPR * mix(paintSizeBoost, ecoSizeBoost, eT);
+  float sz = uSize * uDPR * uSizeK * mix(paintSizeBoost, ecoSizeBoost, eT);
   if (aZone>0.5&&aZone<1.5) sz *= 1.3;
   if (aZone>1.5&&aZone<2.5) sz *= 0.88; // figure: slightly smaller, crisper
   // sobre lienzo claro el punto crece un poco para que no asome el fondo entre partículas
@@ -785,6 +793,7 @@ function buildParticleSystem(img) {
     uWind:      {value:state.windIntensity}, uSize:  {value:state.particleSize},
     uDepth:     {value:state.depthScale},    uMouse: {value:state.mouseWorld},
     uDPR:       {value:Math.min(window.devicePixelRatio,2)},
+    uSizeK:     {value:isMobile?1.8:1.0},
     uTempo:     {value:state.tempoRate},
     uSubBass:   {value:0}, uBass:     {value:0},
     uLowMid:    {value:0}, uHighMid:  {value:0},
@@ -921,6 +930,7 @@ document.getElementById('settings-toggle').addEventListener('click', () => {
   const btn = document.getElementById('settings-toggle');
   tr.classList.toggle('open');
   btn.classList.toggle('open');
+  btn.setAttribute('aria-expanded', tr.classList.contains('open'));
 });
 
 window.addEventListener('resize',()=>{

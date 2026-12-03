@@ -5,7 +5,8 @@
 const WD={
   olas:{
     vid:'assets/video/olas.mp4', poster:'assets/video/olas-poster.jpg', labVid:'assets/video/lab-olas.mp4',
-    slides:[{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2001_32_17%20AM%20(1).png',cap:'SIMBIOSIS Nº1 · Olas · Noche'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_37_24%20AM.png',cap:'SIMBIOSIS Nº1 — Olas · Día'}],
+    still:'assets/img/still-olas.jpg',
+    slides:[{url:'assets/img/kit-olas.jpg',cap:'SIMBIOSIS Nº1 · Olas · Kit'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2001_32_17%20AM%20(1).png',cap:'SIMBIOSIS Nº1 · Olas · Noche'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_37_24%20AM.png',cap:'SIMBIOSIS Nº1 — Olas · Día'}],
     img:'assets/img/olas.jpg',zimg:'assets/img/olas-lab.jpg',art:'María Paz Alonso González',tit:'Olas',
     atm:'Técnica mixta sobre lienzo. El movimiento perpetuo de la ola que nunca termina de romper. Azules profundos, espumas blancas.',
     pal:['#1B4F7A','#5BA4CF','#C8E6F5'],
@@ -23,7 +24,8 @@ const WD={
   },
   campo:{
     vid:'assets/video/campo.mp4', poster:'assets/video/campo-poster.jpg', labVid:'assets/video/lab-campo.mp4',
-    slides:[{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_34_45%20AM.png',cap:'SIMBIOSIS Nº2 · Campo · Noche'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_34_49%20AM.png',cap:'SIMBIOSIS Nº2 — Campo · Día'}],
+    still:'assets/img/still-campo.jpg',
+    slides:[{url:'assets/img/kit-campo.jpg',cap:'SIMBIOSIS Nº2 · Campo · Kit'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_34_45%20AM.png',cap:'SIMBIOSIS Nº2 · Campo · Noche'},{url:'https://ik.imagekit.io/k0qx6odcz/ChatGPT%20Image%20Apr%2029,%202026,%2002_34_49%20AM.png',cap:'SIMBIOSIS Nº2 — Campo · Día'}],
     img:'assets/img/campo.jpg',zimg:'assets/img/campo.jpg',art:'Rosa Naranjo',tit:'Campo',
     atm:'Óleo y acrílico sobre lienzo. Verde intenso, figura pixelada. Un sueño sobre margaritas, memoria y cuidado.',
     pal:['#027333','#29A63C','#A9F288'],

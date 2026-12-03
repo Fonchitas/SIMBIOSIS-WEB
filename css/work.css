@@ -188,14 +188,17 @@
 .pack-carousel{overflow:hidden;width:100%;position:relative;}
 .pack-slides{display:grid;grid-auto-flow:column;grid-auto-columns:100%;transition:transform .5s cubic-bezier(.77,0,.175,1);}
 .pack-slides img{width:100%;display:block;height:auto;}
-.pack-dots{display:flex;gap:6px;justify-content:center;margin-top:12px;}
-.pack-dot{width:5px;height:5px;border-radius:50%;background:var(--g3);cursor:pointer;transition:background .2s;}
-.pack-dot.on{background:var(--k);}
-.pack-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:rgba(255,255,255,.85);border:none;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:background .2s;}
-.pack-nav:hover{background:#fff;}
-.pack-nav.prev{left:10px;}
-.pack-nav.next{right:10px;}
-.pack-caption{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2);text-align:center;margin-top:8px;}
+.pack-slides img{aspect-ratio:3/2;object-fit:cover;}
+.pack-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;}
+.pack-caption{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--g2);}
+.pack-ctl{display:flex;align-items:center;gap:2px;flex-shrink:0;}
+.pack-nav{background:none;border:0;padding:4px 8px;font-size:13px;line-height:1;color:var(--k);cursor:pointer;opacity:.55;transition:opacity .2s;}
+.pack-nav:hover{opacity:1;}
+.pack-count{font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:var(--g2);min-width:52px;text-align:center;}
+/* fotograma del visual, debajo del vídeo */
+.viz-still{margin:0;margin-top:2px;}
+.viz-still img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;}
+.viz-still figcaption{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);padding:12px 0 0;}
 
 /* Pantalla completa real: el vídeo ocupa toda la pantalla */
 #viz-modal:fullscreen{padding:0;background:#000;}
